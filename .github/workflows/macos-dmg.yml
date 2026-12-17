@@ -1,0 +1,40 @@
+name: macOS dmg (duck-pi)
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: "Target architecture"
+        required: false
+        default: arm64
+        type: choice
+        options: [arm64, x64]
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    name: Build dmg (${{ inputs.arch }})
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build dmg (unsigned)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: pnpm --filter @pi-desktop/desktop run dist:mac -- --${{ inputs.arch }}
+      - name: Upload dmg
+        uses: actions/upload-artifact@v4
+        with:
+          name: duck-pi-macos-${{ inputs.arch }}
+          path: apps/desktop/release/*.dmg
+          if-no-files-found: error
