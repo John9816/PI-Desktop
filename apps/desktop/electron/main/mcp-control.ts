@@ -473,6 +473,8 @@ export const MCP_CONTROL_BLOCKED_CHANNEL_KEYS = [
   "providersTest",
   // A key check spends a credential the control surface must not hold.
   "jevTest",
+  // Account sign-in carries passwords and session tokens.
+  "authRequest",
   "providersOauthStart",
   "providersOauthRespond",
   "providersOauthCancel",

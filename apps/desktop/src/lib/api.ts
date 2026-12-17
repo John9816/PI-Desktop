@@ -45,6 +45,8 @@ import type {
   StartupAnimationDescriptor,
   StartupAnimationStatus,
   JevKeyCheckResult,
+  AuthRequest,
+  AuthResponse,
   CommandShellCatalog,
   AppVersionInfo,
   BrowserAction,
@@ -971,6 +973,13 @@ export const api = {
    */
   testJevApiKey: (value: string) =>
     invoke<JevKeyCheckResult>(IPC.invoke.jevTest, value),
+  /**
+   * One duck-pi account call (login/register/email-code/refresh/logout/me).
+   * The main process makes the HTTPS request — the renderer CSP cannot —
+   * and refusal vs unreachable comes back as a value, not a throw.
+   */
+  authRequest: <T = unknown>(request: AuthRequest) =>
+    invoke<AuthResponse<T>>(IPC.invoke.authRequest, request),
   backgroundTasksList: () =>
     invoke<BackgroundTasksListResult>(IPC.invoke.backgroundTasksList),
   backgroundTasksOutput: (id: string) =>

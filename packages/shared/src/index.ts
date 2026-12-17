@@ -1,4 +1,5 @@
 export * from "./activation.js";
+export * from "./auth.js";
 export * from "./protocol.js";
 export * from "./lan-webui.js";
 export * from "./file-batches.js";

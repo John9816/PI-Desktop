@@ -343,6 +343,13 @@ export const IPC = {
      * `JevClassify` tool makes, and only a key that answered is stored.
      */
     jevTest: "pi-desktop/jev/test",
+    /**
+     * duck-pi account sign-in (login/register/email-code/refresh/logout/me)
+     * against the owner's navigation-site backend. One channel for every
+     * action: the renderer CSP cannot reach the server, so the main process
+     * makes the HTTPS call and returns the unwrapped envelope as a value.
+     */
+    authRequest: "pi-desktop/auth/request",
     providersListModels: "pi-desktop/providers/listModels",
     /**
      * Look one model id up in the local models.dev snapshot.

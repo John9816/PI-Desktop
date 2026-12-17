@@ -26,6 +26,7 @@ export type LogCategory =
   | "persistence"
   | "updater"
   | "diagnostics"
+  | "auth"
   | "runtime"
 
 export type LogLevel = "debug" | "info" | "warn" | "error";

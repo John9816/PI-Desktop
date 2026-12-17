@@ -8,6 +8,7 @@ import {
   useHasSidebarPluginEntries,
 } from "../features/plugin-pages/SidebarPluginEntries";
 import { useAppStore } from "../stores/app-store";
+import { AuthAccountRow } from "../features/auth/AuthChrome";
 import { IconClock, IconNewSession, IconPlug, IconSettings } from "./icons";
 import { cx, TooltipButton } from "./ui";
 
@@ -100,7 +101,10 @@ export function SidebarPrimaryNav({
   );
 }
 
-/** Footer: Settings on the left, the build/version chip on the right. */
+/**
+ * Footer block: the duck-pi account row, then Settings on the left with
+ * the build/version chip on the right.
+ */
 export function SidebarFooter() {
   const { t } = useTranslation();
   const settingsOpen = useAppStore((s) => s.settingsOpen);
@@ -130,43 +134,46 @@ export function SidebarFooter() {
     : t("nav.checkForUpdates");
 
   return (
-    <div className="sidebar-footer no-drag">
-      <button
-        type="button"
-        className={cx("footer-settings", settingsOpen && "active")}
-        data-nav="settings"
-        aria-haspopup="dialog"
-        aria-expanded={settingsOpen}
-        onClick={() => openSettings()}
-      >
-        <IconSettings size={15} aria-hidden />
-        <span>{t("nav.settings")}</span>
-      </button>
-
-      {showBuildVersion && (
-        <TooltipButton
+    <>
+      <AuthAccountRow />
+      <div className="sidebar-footer no-drag">
+        <button
           type="button"
-          className={`footer-build ${updateReady ? "has-update" : ""}`}
-          data-nav="build"
-          tooltip={buildTitle}
-          ariaLabel={buildTitle}
-          onClick={() => {
-            if (updateReady) {
-              setSettingsAnchor("updates.title");
-              setSettingsTab("about");
-              return;
-            }
-            void (async () => {
-              try {
-                await api.updatesCheck();
-              } catch { /* ignore */ }
-            })();
-          }}
+          className={cx("footer-settings", settingsOpen && "active")}
+          data-nav="settings"
+          aria-haspopup="dialog"
+          aria-expanded={settingsOpen}
+          onClick={() => openSettings()}
         >
-          <span className="footer-build-version">{buildLabel}</span>
-          {updateReady ? <span className="footer-build-dot" aria-hidden /> : null}
-        </TooltipButton>
-      )}
-    </div>
+          <IconSettings size={15} aria-hidden />
+          <span>{t("nav.settings")}</span>
+        </button>
+
+        {showBuildVersion && (
+          <TooltipButton
+            type="button"
+            className={`footer-build ${updateReady ? "has-update" : ""}`}
+            data-nav="build"
+            tooltip={buildTitle}
+            ariaLabel={buildTitle}
+            onClick={() => {
+              if (updateReady) {
+                setSettingsAnchor("updates.title");
+                setSettingsTab("about");
+                return;
+              }
+              void (async () => {
+                try {
+                  await api.updatesCheck();
+                } catch { /* ignore */ }
+              })();
+            }}
+          >
+            <span className="footer-build-version">{buildLabel}</span>
+            {updateReady ? <span className="footer-build-dot" aria-hidden /> : null}
+          </TooltipButton>
+        )}
+      </div>
+    </>
   );
 }

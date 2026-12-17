@@ -28,6 +28,9 @@ import { api } from "../../lib/api";
 import { workPanelLayout } from "../../lib/work-panel-resize";
 import { useAppStore } from "../../stores/app-store";
 import { LiveVoiceStatusHost } from "../voice/live/LiveVoiceStatusHost";
+import { AuthBanner } from "../auth/AuthChrome";
+import { AuthDialog } from "../auth/AuthDialog";
+import { restoreAuthSession } from "../auth/auth-store";
 import { AppOverlayHost } from "../startup/AppOverlayHost";
 import { UpdateCardsHost } from "../updates/UpdateCardsHost";
 import { CollapsedTitlebarActions, RoutePending } from "./chrome";
@@ -106,6 +109,12 @@ export function AppShell() {
   const pluginViewRef = useAppStore((s) => s.pluginViewRef);
   const [toastAnchor, setToastAnchor] = useState<HTMLElement | null>(null);
   useCopyTex();
+
+  // Restore the duck-pi account session in the background; sign-in is
+  // optional and must never hold up the shell.
+  useEffect(() => {
+    restoreAuthSession();
+  }, []);
 
   useEffect(() => {
     void loadChatSurface().catch((error: unknown) => {
@@ -222,6 +231,7 @@ export function AppShell() {
                 </div>
               )}
               <UpdateBanner />
+              <AuthBanner />
 
               {backendDown && (
                 <div
@@ -354,6 +364,7 @@ export function AppShell() {
         <LiveVoiceStatusHost />
         <PluginRendererHost />
         <ExtensionPromptHost />
+        <AuthDialog />
       </>
     );
   }

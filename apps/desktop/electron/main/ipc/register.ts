@@ -21,6 +21,7 @@ import { registerPluginUiIpc } from "./plugin-ui-ipc";
 import { registerPluginLauncherIpc } from "./plugin-launcher-ipc";
 import { registerComputerIpc } from "./computer-ipc";
 import { registerJevIpc } from "./jev-ipc";
+import { registerAuthIpc } from "./auth-ipc";
 import { registerModesIpc } from "./modes-ipc";
 import type { ModeServices } from "../runtime/mode-services";
 import { enabledModeSkills } from "../runtime/mode-skills";
@@ -378,6 +379,7 @@ export function registerIpcHandlers(dependencies: RegisterIpcDependencies) {
     },
   });
   registerJevIpc({ registrar, logger });
+  registerAuthIpc({ registrar, logger });
   registerModesIpc({
     registrar,
     invalidateCacheWarming,
