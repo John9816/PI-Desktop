@@ -4,7 +4,7 @@
   "desktopName": "duck-pi.desktop",
   "private": true,
   "description": "duck-pi Electron application",
-  "homepage": "https://github.com/vastsa/PI-Desktop",
+  "homepage": "https://github.com/John9816/PI-Desktop",
   "author": {
     "name": "vastsa",
     "email": "hhxk666@gmail.com"
@@ -91,7 +91,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "vastsa",
+        "owner": "John9816",
         "repo": "PI-Desktop"
       }
     ],
