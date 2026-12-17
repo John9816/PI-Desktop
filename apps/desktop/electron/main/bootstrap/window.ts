@@ -58,6 +58,7 @@ import {
   mainWindowBackgroundOptions,
 } from "../window-background";
 import { noteRendererLoaded, recoverRendererAfterGone } from "../renderer-recovery";
+import { clearHotUpdatePointer, resolveHotRendererIndex } from "../hot-update";
 import { installWindowStateSync } from "../window-state-sync";
 
 function windowsIconPath(): string | undefined {
@@ -2240,8 +2241,22 @@ export async function createWindow({
       window.webContents.openDevTools({ mode: "detach" });
     }
   } else {
-    await window.loadFile(
-      join(getModuleDirectory(import.meta.url), "../renderer/index.html"),
+    const bundledIndex = join(
+      getModuleDirectory(import.meta.url),
+      "../renderer/index.html",
     );
+    // Renderer hot update: prefer the downloaded bundle in userData; any
+    // failure clears the pointer and falls back to the bundled renderer.
+    const hotIndex = await resolveHotRendererIndex().catch(() => null);
+    if (hotIndex) {
+      try {
+        await window.loadFile(hotIndex);
+      } catch {
+        await clearHotUpdatePointer();
+        await window.loadFile(bundledIndex);
+      }
+    } else {
+      await window.loadFile(bundledIndex);
+    }
   }
 }

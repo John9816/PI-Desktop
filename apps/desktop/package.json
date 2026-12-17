@@ -98,6 +98,7 @@
     "extraMetadata": {
       "piDistribution": "installed"
     },
+    "afterPack": "../../scripts/after-pack-adhoc-sign.mjs",
     "files": [
       "out/**/*",
       "package.json",

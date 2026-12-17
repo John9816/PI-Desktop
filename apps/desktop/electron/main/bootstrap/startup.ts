@@ -22,6 +22,7 @@ import {
 } from "../startup-animation";
 import { installStartupAnimationProtocol } from "../startup-animation-protocol";
 import { applyNetworkProxyFromAppSettings } from "../network-proxy";
+import { scheduleHotUpdateCheck } from "../hot-update";
 import { readCloseBehavior } from "../window-preferences";
 import { createAgentHostBridge, type AgentHostBridge } from "../agent-host-bridge";
 import { createBackendRouter, type BackendRouter } from "../remote/backend-router";
@@ -442,6 +443,10 @@ export function registerApplicationStartup(deps: StartupDependencies): void {
     void updater
       .reclaimRelocatedUpdateCache()
       .finally(() => updater.startAutoCheck());
+    // Renderer hot update: background check, applies on next launch.
+    scheduleHotUpdateCheck((msg) =>
+      logger.app("runtime", "info", msg, { event: "hotUpdate" }),
+    );
     // createWindow awaits the initial load (loadFile resolves on
     // did-finish-load), so the page is up; give React a beat to mount its
     // event subscriptions before pushing the boot outcome.
