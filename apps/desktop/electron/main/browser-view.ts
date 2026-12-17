@@ -1,6 +1,6 @@
-import { shell, View, WebContentsView, type BrowserWindow, type WebContents } from "electron";
-import { realpathSync, statSync, watch, type FSWatcher } from "node:fs";
-import { dirname, isAbsolute, resolve, sep } from "node:path";
+import { clipboard, dialog, shell, View, WebContentsView, type BrowserWindow, type WebContents } from "electron";
+import { copyFileSync, realpathSync, statSync, watch, writeFileSync, type FSWatcher } from "node:fs";
+import { basename, dirname, isAbsolute, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { BrowserAction, BrowserState } from "@pi-desktop/shared";
 import { isAllowedHttpUrl, parseAllowedExternalUrl } from "./safe-open-external";
@@ -347,6 +347,38 @@ export class BrowserPane {
       wc.reload();
     } else if (action === "stop") {
       wc.stop();
+    } else if (action === "present") {
+      // duck-pi report panel: fullscreen presentation of the preview.
+      void wc.executeJavaScript(
+        "document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()",
+      ).catch(() => undefined);
+    } else if (action === "copyImage") {
+      void this.captureScreenshot((guest) => guest.capturePage())
+        .then((image) => { if (!image.isEmpty()) clipboard.writeImage(image); })
+        .catch(() => undefined);
+    } else if (action === "download") {
+      void this.downloadPage(wc);
+    }
+  }
+
+  /** Save the current page: the file itself for local HTML, else a PNG shot. */
+  private async downloadPage(wc: WebContents): Promise<void> {
+    try {
+      const url = wc.getURL();
+      const localPath = url.startsWith("file:") ? fileURLToPath(url) : null;
+      const title = (wc.getTitle() || "report").replace(/[^\w\- ]+/g, "").trim() || "report";
+      const picked = await dialog.showSaveDialog({
+        defaultPath: localPath ? basename(localPath) : `${title}.png`,
+      });
+      if (picked.canceled || !picked.filePath) return;
+      if (localPath) {
+        copyFileSync(localPath, picked.filePath);
+      } else {
+        const image = await this.captureScreenshot((guest) => guest.capturePage());
+        writeFileSync(picked.filePath, image.toPNG());
+      }
+    } catch {
+      // A failed save is silent; the page itself is untouched.
     }
   }
 

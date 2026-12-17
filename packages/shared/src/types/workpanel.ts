@@ -113,7 +113,7 @@ export type WorkspaceDiff = {
   truncated?: boolean;
 };
 
-export const BROWSER_ACTIONS = ["back", "forward", "reload", "stop"] as const;
+export const BROWSER_ACTIONS = ["back", "forward", "reload", "stop", "present", "copyImage", "download"] as const;
 
 export type BrowserAction = (typeof BROWSER_ACTIONS)[number];
 

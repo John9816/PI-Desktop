@@ -309,6 +309,8 @@ import {
   withOpenCodeSessionHeaders,
 } from "./opencode-session-headers.js";
 import { withCodexCacheableInstructions } from "./codex-cacheable-instructions.js";
+import { withCacheRetention } from "./cache-retention.js";
+import { compressToolContent } from "./tool-output-compression.js";
 import { withFastModeOptions } from "./fast-mode.js";
 import { withSessionAffinityOptions } from "./session-affinity.js";
 import { withCompactionRequestHeaders } from "./compaction-request.js";
@@ -2341,7 +2343,7 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
           providerHeaders,
           m.api,
         );
-        const baseOptions = withCodexCacheableInstructions(requestOptions, m);
+        const baseOptions = withCacheRetention(withCodexCacheableInstructions(requestOptions, m));
         const sessionAffinity = {
           provider: this.provider,
           api: m.api,
@@ -2785,8 +2787,16 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
   ): Promise<AfterToolCallResult | undefined> {
     const own = this.resolveOwnToolOutcome(context);
     const fromExtensions = await this.extensionToolResult(context, own);
-    if (!fromExtensions) return own;
-    return { ...(own ?? {}), ...fromExtensions };
+    const merged: AfterToolCallResult | undefined =
+      !fromExtensions ? own : { ...(own ?? {}), ...fromExtensions };
+    // duck-pi: cap oversized tool output head+tail before it enters context.
+    // An extension that already replaced content wins; only the executed
+    // result is compressed.
+    if (!merged?.content) {
+      const compressed = compressToolContent(context.result.content);
+      if (compressed) return { ...(merged ?? {}), content: compressed };
+    }
+    return merged;
   }
 
   /** `tool_call` hook: an extension may block a call with a reason (spec 16 §6). */
