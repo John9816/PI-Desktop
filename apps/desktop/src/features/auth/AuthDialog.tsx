@@ -1,7 +1,8 @@
 /**
  * duck-pi account dialog: sign in or create an account against the
- * navigation-site backend. One dialog, two modes; registration adds the
- * email verification code the backend requires. The account server address
+ * navigation-site backend. One dialog, three modes; registration and
+ * password reset add the email verification code the backend requires
+ * (reset codes use their own endpoint and purpose). The account server address
  * sits at the bottom — defaulting to api.751152.xyz, editable for a
  * self-hosted backend — and is only persisted once a sign-in succeeds.
  */
@@ -35,7 +36,9 @@ import {
   closeAuthDialog,
   loginWithPassword,
   registerAccount,
+  resetPassword,
   sendEmailCode,
+  sendPasswordResetCode,
   setAuthDialogMode,
   useAuthState,
 } from "./auth-store";
@@ -71,6 +74,7 @@ function AuthDialogBody() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [code, setCode] = useState("");
   const [server, setServer] = useState(baseUrl);
   const [error, setError] = useState<string | null>(null);
@@ -126,7 +130,10 @@ function AuthDialogBody() {
     setError(null);
     setSendingCode(true);
     try {
-      const result = await sendEmailCode(email, serverValue);
+      const result =
+        dialogMode === "reset"
+          ? await sendPasswordResetCode(email, serverValue)
+          : await sendEmailCode(email, serverValue);
       if (result.ok) {
         setResendIn(Math.max(result.data?.resendAfterSeconds ?? 60, 1));
         showToast(t("codeSent"), { variant: "success" });
@@ -147,6 +154,12 @@ function AuthDialogBody() {
     if (dialogMode === "login") {
       if (!identifier.trim()) return setError(t("errors.identifierRequired"));
       if (!password) return setError(t("errors.passwordLength"));
+    } else if (dialogMode === "reset") {
+      if (!isRegisterableEmail(email)) return setError(t("errors.emailInvalid"));
+      if (!code.trim()) return setError(t("errors.codeRequired"));
+      if (!isValidPassword(password)) return setError(t("errors.passwordLength"));
+      if (password !== confirmPassword)
+        return setError(t("errors.passwordMismatch"));
     } else {
       if (!isValidUsername(username)) return setError(t("errors.usernameLength"));
       if (!isRegisterableEmail(email)) return setError(t("errors.emailInvalid"));
@@ -157,6 +170,25 @@ function AuthDialogBody() {
     busyRef.current = true;
     setBusy(true);
     try {
+      if (dialogMode === "reset") {
+        const reset = await resetPassword({
+          email,
+          verificationCode: code,
+          newPassword: password,
+          baseUrl: serverValue,
+        });
+        if (reset.ok) {
+          showToast(t("passwordResetDone"), { variant: "success" });
+          setIdentifier(email.trim());
+          setPassword("");
+          setConfirmPassword("");
+          setCode("");
+          setAuthDialogMode("login");
+        } else {
+          setError(describeFailure(reset));
+        }
+        return;
+      }
       const result =
         dialogMode === "login"
           ? await loginWithPassword(identifier, password, serverValue)
@@ -223,6 +255,22 @@ function AuthDialogBody() {
           </TooltipButton>
         </div>
 
+        {dialogMode === "reset" ? (
+          <div className="auth-dialog-reset-head">
+            <span className="auth-dialog-reset-title">{t("forgotPassword")}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => {
+                setAuthDialogMode("login");
+                setError(null);
+              }}
+            >
+              {t("backToSignIn")}
+            </Button>
+          </div>
+        ) : (
         <SegmentedControl
           className="auth-dialog-modes"
           label={t("account")}
@@ -236,9 +284,49 @@ function AuthDialogBody() {
             { value: "register", label: t("signUp") },
           ]}
         />
+        )}
 
         <form className="auth-dialog-form" onSubmit={(event) => void onSubmit(event)}>
-          {dialogMode === "login" ? (
+          {dialogMode === "reset" ? (
+            <>
+              <Field label={t("email")} hint={t("resetEmailHint")}>
+                <Input
+                  ref={firstInputRef}
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder={t("emailPlaceholder")}
+                  autoComplete="email"
+                  inputMode="email"
+                  disabled={busy}
+                />
+              </Field>
+              <Field label={t("verificationCode")}>
+                <div className="auth-code-row">
+                  <Input
+                    className="auth-code-input"
+                    value={code}
+                    onChange={(event) => setCode(event.target.value)}
+                    placeholder={t("verificationCodePlaceholder")}
+                    autoComplete="one-time-code"
+                    inputMode="numeric"
+                    disabled={busy}
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={busy || sendingCode || resendIn > 0}
+                    onClick={() => void onSendCode()}
+                  >
+                    {sendingCode
+                      ? t("sendingCode")
+                      : resendIn > 0
+                        ? t("resendCode", { seconds: resendIn })
+                        : t("sendCode")}
+                  </Button>
+                </div>
+              </Field>
+            </>
+          ) : dialogMode === "login" ? (
             <Field label={t("identifier")}>
               <Input
                 ref={firstInputRef}
@@ -299,7 +387,7 @@ function AuthDialogBody() {
             </>
           )}
 
-          <Field label={t("password")}>
+          <Field label={t(dialogMode === "reset" ? "newPassword" : "password")}>
             <PasswordInput
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -310,6 +398,38 @@ function AuthDialogBody() {
               disabled={busy}
             />
           </Field>
+
+          {dialogMode === "reset" ? (
+            <Field label={t("confirmPassword")}>
+              <PasswordInput
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                placeholder={t("passwordPlaceholder")}
+                autoComplete="new-password"
+                showLabel={t("showPassword")}
+                hideLabel={t("hidePassword")}
+                disabled={busy}
+              />
+            </Field>
+          ) : null}
+
+          {dialogMode === "login" ? (
+            <div className="auth-dialog-forgot">
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={busy}
+                onClick={() => {
+                  if (isRegisterableEmail(identifier)) setEmail(identifier.trim());
+                  setPassword("");
+                  setError(null);
+                  setAuthDialogMode("reset");
+                }}
+              >
+                {t("forgotPassword")}
+              </Button>
+            </div>
+          ) : null}
 
           <Field label={t("server")} hint={t("serverHint")}>
             <Input
@@ -339,8 +459,20 @@ function AuthDialogBody() {
             </Button>
             <Button type="submit" variant="primary" disabled={busy}>
               {busy
-                ? t(dialogMode === "login" ? "signingIn" : "creatingAccount")
-                : t(dialogMode === "login" ? "signIn" : "signUp")}
+                ? t(
+                    dialogMode === "login"
+                      ? "signingIn"
+                      : dialogMode === "reset"
+                        ? "resettingPassword"
+                        : "creatingAccount",
+                  )
+                : t(
+                    dialogMode === "login"
+                      ? "signIn"
+                      : dialogMode === "reset"
+                        ? "resetPassword"
+                        : "signUp",
+                  )}
             </Button>
           </div>
         </form>

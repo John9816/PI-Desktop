@@ -100,6 +100,26 @@ function toWireCall(request: Record<string, unknown>): WireCall | null {
       if (!email) return null;
       return { method: "POST", path: "/api/auth/email-code", body: { email } };
     }
+    case "passwordResetCode": {
+      const email = stringField(request, "email").trim();
+      if (!email) return null;
+      return {
+        method: "POST",
+        path: "/api/auth/password-reset/email-code",
+        body: { email },
+      };
+    }
+    case "passwordReset": {
+      const email = stringField(request, "email").trim();
+      const verificationCode = stringField(request, "verificationCode").trim();
+      const newPassword = stringField(request, "newPassword");
+      if (!email || !verificationCode || !newPassword) return null;
+      return {
+        method: "POST",
+        path: "/api/auth/password-reset/confirm",
+        body: { email, verificationCode, newPassword },
+      };
+    }
     case "refresh": {
       const refreshToken = stringField(request, "refreshToken");
       if (!refreshToken) return null;

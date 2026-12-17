@@ -38,7 +38,7 @@ export type AuthState = {
   session: AuthSession | null;
   baseUrl: string;
   dialogOpen: boolean;
-  dialogMode: "login" | "register";
+  dialogMode: "login" | "register" | "reset";
   bannerDismissed: boolean;
   /** Set when startup found the saved session refused by the server. */
   sessionExpired: boolean;
@@ -196,7 +196,9 @@ export function restoreAuthSession(): void {
   })();
 }
 
-export function openAuthDialog(mode: "login" | "register" = "login"): void {
+export function openAuthDialog(
+  mode: "login" | "register" | "reset" = "login",
+): void {
   setState({ dialogOpen: true, dialogMode: mode, sessionExpired: false });
 }
 
@@ -204,7 +206,9 @@ export function closeAuthDialog(): void {
   setState({ dialogOpen: false });
 }
 
-export function setAuthDialogMode(mode: "login" | "register"): void {
+export function setAuthDialogMode(
+  mode: "login" | "register" | "reset",
+): void {
   setState({ dialogMode: mode });
 }
 
@@ -279,6 +283,42 @@ export function sendEmailCode(
     baseUrl,
     email: email.trim(),
   });
+}
+
+export function sendPasswordResetCode(
+  email: string,
+  baseUrl: string,
+): Promise<AuthResponse<AuthEmailCodeResult>> {
+  return api.authRequest<AuthEmailCodeResult>({
+    action: "passwordResetCode",
+    baseUrl,
+    email: email.trim(),
+  });
+}
+
+/**
+ * Reset the password with the emailed code. The backend revokes every
+ * refresh token on reset, so any local session is dropped too — the user
+ * signs in again with the new password.
+ */
+export async function resetPassword(input: {
+  email: string;
+  verificationCode: string;
+  newPassword: string;
+  baseUrl: string;
+}): Promise<AuthResponse<null>> {
+  const result = await api.authRequest<null>({
+    action: "passwordReset",
+    baseUrl: input.baseUrl,
+    email: input.email.trim(),
+    verificationCode: input.verificationCode.trim(),
+    newPassword: input.newPassword,
+  });
+  if (result.ok) {
+    setAuthApiBase(input.baseUrl);
+    adoptSession(null);
+  }
+  return result;
 }
 
 /** Sign out locally at once; revoking the refresh token is best-effort. */

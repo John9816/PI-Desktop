@@ -94,7 +94,7 @@ test("login sends username or email, never both, and unwraps data", async () => 
   });
 });
 
-test("register, email-code, refresh, logout, and me hit their endpoints", async () => {
+test("register, email-code, password reset, refresh, logout, and me hit their endpoints", async () => {
   const { calls, fetchImpl } = fakeFetch(async () =>
     jsonResponse({ code: 0, message: "ok", data: null }),
   );
@@ -114,6 +114,20 @@ test("register, email-code, refresh, logout, and me hit their endpoints", async 
     { fetchImpl },
   );
   await performAuthRequest(
+    { action: "passwordResetCode", baseUrl: BASE, email: "123456@qq.com" },
+    { fetchImpl },
+  );
+  await performAuthRequest(
+    {
+      action: "passwordReset",
+      baseUrl: BASE,
+      email: "123456@qq.com",
+      verificationCode: "123456",
+      newPassword: "secret2",
+    },
+    { fetchImpl },
+  );
+  await performAuthRequest(
     { action: "refresh", baseUrl: BASE, refreshToken: "refresh" },
     { fetchImpl },
   );
@@ -130,13 +144,20 @@ test("register, email-code, refresh, logout, and me hit their endpoints", async 
     [
       `POST ${BASE}/api/auth/register`,
       `POST ${BASE}/api/auth/email-code`,
+      `POST ${BASE}/api/auth/password-reset/email-code`,
+      `POST ${BASE}/api/auth/password-reset/confirm`,
       `POST ${BASE}/api/auth/refresh`,
       `POST ${BASE}/api/auth/logout`,
       `GET ${BASE}/api/user/me`,
     ],
   );
-  assert.equal(calls[4].init.headers.authorization, "Bearer access");
-  assert.equal(calls[4].init.body, undefined);
+  assert.deepEqual(JSON.parse(calls[3].init.body), {
+    email: "123456@qq.com",
+    verificationCode: "123456",
+    newPassword: "secret2",
+  });
+  assert.equal(calls[6].init.headers.authorization, "Bearer access");
+  assert.equal(calls[6].init.body, undefined);
 });
 
 test("a refused request keeps the server code and message", async () => {

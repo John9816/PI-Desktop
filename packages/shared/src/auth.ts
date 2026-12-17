@@ -30,7 +30,7 @@ export type AuthCurrentUser = {
   avatarUrl?: string | null;
 };
 
-/** `POST /api/auth/email-code` success payload. */
+/** `POST /api/auth/email-code|password-reset/email-code` success payload. */
 export type AuthEmailCodeResult = {
   resendAfterSeconds: number;
   expiresInSeconds: number;
@@ -59,6 +59,14 @@ export type AuthRequest =
       verificationCode: string;
     }
   | { action: "emailCode"; baseUrl: string; email: string }
+  | { action: "passwordResetCode"; baseUrl: string; email: string }
+  | {
+      action: "passwordReset";
+      baseUrl: string;
+      email: string;
+      verificationCode: string;
+      newPassword: string;
+    }
   | { action: "refresh"; baseUrl: string; refreshToken: string }
   | { action: "logout"; baseUrl: string; refreshToken: string }
   | { action: "me"; baseUrl: string; token: string };

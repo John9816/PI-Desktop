@@ -241,3 +241,19 @@ button.auth-account-main:hover {
   background: var(--ds-bg-hover);
   color: var(--ds-text-primary);
 }
+
+.auth-dialog-forgot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
+}
+
+.auth-dialog-reset-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.auth-dialog-reset-title {
+  font-weight: 600;
+}
