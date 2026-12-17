@@ -27,6 +27,7 @@ export type SettingsTabId =
   | "system"
   | "sync"
   | "remoteHosts"
+  | "usage"
   | "about";
 
 export type SettingsNavGroupId =
@@ -412,6 +413,14 @@ export const SETTINGS_NAV: SettingsNavEntry[] = [
       "settings.remoteHosts.statusOffline",
       "settings.remoteHosts.experimental",
     ],
+  },
+  {
+    id: "usage",
+    labelKey: "settings.nav.usage",
+    titleKey: "settings.usage",
+    subtitleKey: "settings.usageSubtitle",
+    group: "system",
+    keywordKeys: ["settings.usage", "settings.usageTokens", "settings.usageCost"],
   },
   {
     id: "about",

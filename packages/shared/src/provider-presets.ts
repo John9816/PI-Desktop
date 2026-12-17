@@ -28,6 +28,15 @@ export type NamedEndpointPreset = {
 
 export const NAMED_ENDPOINT_PRESETS: readonly NamedEndpointPreset[] = [
   {
+    // duck-pi default provider: AnyRouter relay (OpenAI Responses wire).
+    id: "anyrouter",
+    vendorKey: "anyrouter",
+    name: "AnyRouter",
+    baseUrl: "https://anyrouter.top/v1",
+    apiStyle: "responses",
+    labelKey: "settings.presetAnyrouter",
+  },
+  {
     id: "openai",
     vendorKey: "openai",
     name: "OpenAI",

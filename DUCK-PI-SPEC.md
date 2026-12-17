@@ -16,3 +16,11 @@ AIE 是 PI-Desktop 企业分支：改名+内部更新源、企业账号+OpenVPN�
    Token 构成、耗时构成、活动热力图、会话卡片。本地统计，不上报
 7. 插件插槽：manifest contributes views/contextCards/composerControl/toolCard/blockRenderer
 8. macOS dmg 打包（GitHub Actions release）
+
+## 实现状态 2026-12-17
+- answer-me-with-HTML 注册为内置 skill（duck-pi/answer-me-with-html），全量在
+  apps/desktop/resources/skills/，生成后用 BrowserPreview 工具在右侧面板预览
+- 用量页：设置 → 用量，本地聚合最近 50 会话 Token/费用/缓存/工具调用
+- AnyRouter provider 预置（responses，https://anyrouter.top/v1）
+- Composer 模式（智能体/规划/目标）与权限 picker 上游已有，确认存在
+- .github/workflows/macos-dmg.yml 手动触发打 unsigned dmg

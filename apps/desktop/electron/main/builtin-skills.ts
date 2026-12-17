@@ -24,6 +24,9 @@ const IMAGE_GENERATION_SKILL_FILE = "image-generation.md";
 /** Inline visualization contract (ADR gen-ui-inline-visualization). */
 export const VISUALIZE_SKILL_ID = GEN_UI_SKILL_ID;
 const VISUALIZE_SKILL_FILE = "visualize.md";
+/** duck-pi: answer-me-with-HTML, bundled in full under resources/skills. */
+export const ANSWER_HTML_SKILL_ID = "duck-pi/answer-me-with-html";
+const ANSWER_HTML_SKILL_FILE = "answer-me-with-html/SKILL.md";
 
 /** electron-builder copies `resources/skills` to `<resources>/skills`. */
 function resolveBuiltinSkillPath(fileName: string): string | null {
@@ -100,6 +103,7 @@ const BUILTIN_SKILL_FILES = [
   [IMAGE_GENERATION_SKILL_ID, IMAGE_GENERATION_SKILL_FILE],
   [VISUALIZE_SKILL_ID, VISUALIZE_SKILL_FILE],
   [PLUGIN_DEV_SKILL_ID, PLUGIN_DEV_SKILL_FILE],
+  [ANSWER_HTML_SKILL_ID, ANSWER_HTML_SKILL_FILE],
 ] as const;
 
 function builtinSkillFile(id: string): string | null {
@@ -122,7 +126,7 @@ export function builtinSkillCatalog(): PluginSkillDef[] {
  */
 export function builtinSkills(input: BuiltinSkillInput): PluginSkillDef[] {
   const ids: string[] = [IMAGE_GENERATION_SKILL_ID];
-  if (!input.remote) ids.push(VISUALIZE_SKILL_ID);
+  if (!input.remote) ids.push(VISUALIZE_SKILL_ID, ANSWER_HTML_SKILL_ID);
   if (isPluginWorkspace(input.workspacePath, input.pluginPaths)) ids.push(PLUGIN_DEV_SKILL_ID);
   const activeIds = new Set(ids);
   const disabled = new Set(input.disabledIds ?? []);
