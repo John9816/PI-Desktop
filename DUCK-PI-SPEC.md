@@ -1,0 +1,18 @@
+# duck-pi 规格（参照 AIE Desktop 截图整理，个人版）
+
+AIE 是 PI-Desktop 企业分支：改名+内部更新源、企业账号+OpenVPN、托管模型网关、
+本地 compat 服务把 Qoder/QwenWork/TokenSwitch 发布为模型来源、托管 CLI、
+内部插件（AIPanel/Langfuse/用量上报/RTK/会话编排）、审计表与用量上报队列。
+
+## duck-pi 个人版要做的
+1. 品牌 duck-pi（已完成）
+2. answer-me-with-HTML 内置 skill（已完成），右侧 Work panel HTML 报告预览：
+   演示/加入对话/复制为图片/下载图片/上传报告，明暗/字号/标注
+3. 左侧：最近对话 + 项目分组，底部图标栏（设置/扩展/用量/通知）
+4. 中间对话流，Composer：智能体/规划/目标，权限（每次询问/允许编辑/全自动），
+   模型选择（推理强度 omit~max，上下文），TTFT/TPS 显示
+5. AI 服务设置：多 provider（AnyRouter 默认，自定义端点），models.dev 目录
+6. 用量页（上下文洞察）：Token/费用/缓存命中/工具调用/活跃时长，
+   Token 构成、耗时构成、活动热力图、会话卡片。本地统计，不上报
+7. 插件插槽：manifest contributes views/contextCards/composerControl/toolCard/blockRenderer
+8. macOS dmg 打包（GitHub Actions release）
