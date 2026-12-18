@@ -265,6 +265,7 @@ export const fr = {
     "remoteProjects": "Distant",
     "plugins": "Extensions",
     "settings": "Paramètres",
+    back: "Retour",
     "checkForUpdates": "Vérifier les mises à jour",
     "buildUnknown": "Version inconnue",
     "search": "Recherche",

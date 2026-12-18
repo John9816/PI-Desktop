@@ -274,6 +274,7 @@ export const ko = {
     remoteProjects: "원격",
     plugins: "확장 기능",
     settings: "설정",
+    back: "뒤로",
     checkForUpdates: "업데이트 확인",
     buildUnknown: "버전 알 수 없음",
     search: "검색",

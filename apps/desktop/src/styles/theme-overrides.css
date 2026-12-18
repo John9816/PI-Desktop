@@ -170,12 +170,14 @@
   background: var(--ds-accent);
 }
 
-/* Footer Settings entry: a labelled row on the sidebar's 32px control line. */
+/* Footer Settings entry: a labelled row on the sidebar's 32px control line.
+   It never shrinks: a squeezed label wraps CJK glyphs one per line (the
+   vertical 设置 seen at 1440px), so the version chip absorbs the squeeze. */
 .footer-settings {
   display: inline-flex;
   min-width: 0;
   height: 32px;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   align-items: center;
   gap: 8px;
   border-radius: var(--radius-md);
@@ -195,6 +197,55 @@
 .footer-settings.active {
   background: var(--ds-bg-active);
   color: var(--ds-text-primary);
+}
+
+.footer-settings > svg {
+  flex: 0 0 auto;
+}
+
+.footer-settings > span {
+  white-space: nowrap;
+}
+
+/*
+  Fullscreen destinations opened from the sidebar footer (Settings/Usage,
+  Extensions, Notifications) share one return affordance: arrow + label
+  pinned to the window's bottom-left corner, above page content but below
+  dialogs and popovers layered over the fullscreen page.
+*/
+.fullscreen-back-btn {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 35;
+  height: 36px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--ds-bg-elevated-opaque);
+  box-shadow: var(--ds-shadow-dialog);
+  color: var(--ds-text-primary);
+  white-space: nowrap;
+}
+
+.fullscreen-back-btn:hover:not(:disabled) {
+  background: var(--ds-bg-hover);
+}
+
+/*
+  Extensions is a fullscreen destination: the sidebar and work panel step
+  aside (staying mounted, so their scroll and state survive the trip) and
+  the page takes the whole window. The bottom-left back button returns.
+*/
+.app-shell.plugins-fullscreen .sidebar,
+.app-shell.plugins-fullscreen .work-panel,
+.app-shell.plugins-fullscreen .app-work-panel-toggle {
+  display: none;
+}
+
+/* Keep the last plugin rows clear of the bottom-left back button. */
+.app-shell.plugins-fullscreen .plugins-page {
+  padding-bottom: 72px;
 }
 
 /* Primary destinations above the session lists (new task, scheduled, plugins). */

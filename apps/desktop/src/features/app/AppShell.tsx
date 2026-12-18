@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { ConversationTopbar } from "../../components/ConversationTopbar";
+import { FullscreenBackButton } from "../../components/FullscreenBackButton";
 import { ExtensionPromptHost } from "../../components/ExtensionPromptDialog";
 import { PluginRendererHost } from "../../plugins/renderer-host/PluginRendererHost";
 import {
@@ -111,6 +112,14 @@ export function AppShell() {
     requestedWorkPanelWidth,
   } = useAppShellRuntime();
   const pluginViewRef = useAppStore((s) => s.pluginViewRef);
+  const setPage = useAppStore((s) => s.setPage);
+  const navBack = useAppStore((s) => s.navBack);
+  const canNavBack = useAppStore((s) => s.canNavBack);
+  // Extensions is a fullscreen destination (opened from the sidebar footer):
+  // sidebar and work panel step aside via CSS, and a bottom-left back button
+  // returns. A maximized work panel yields to it and is restored on return.
+  const pluginsFullscreen = page === "plugins";
+  const effectiveWorkPanelMaximized = workPanelMaximized && !pluginsFullscreen;
   const [toastAnchor, setToastAnchor] = useState<HTMLElement | null>(null);
   useCopyTex();
 
@@ -151,7 +160,7 @@ export function AppShell() {
     sidebarWidth,
     sidebarCollapsed,
     requestedPanelWidth: requestedWorkPanelWidth,
-    maximized: workPanelMaximized,
+    maximized: effectiveWorkPanelMaximized,
   }).panelWidth;
 
   // A boot that never reaches the shell gets a surface it can act on instead of
@@ -188,7 +197,7 @@ export function AppShell() {
             />
           ) : null}
 
-          {workPanelMaximized && (
+          {effectiveWorkPanelMaximized && (
             /* MainChat is absent; the panel header owns dragging while this
                pass-through row keeps the shell controls available. */
             <div
@@ -220,7 +229,7 @@ export function AppShell() {
             </div>
           )}
 
-          {!workPanelMaximized && (
+          {!effectiveWorkPanelMaximized && (
             <section ref={setToastAnchor} className="main-pane">
               {page === "chat" ? (
                 <ConversationTopbar
@@ -373,6 +382,15 @@ export function AppShell() {
               <IconPanelOpen size={15} />
             </span>
           </TooltipButton>
+
+          {pluginsFullscreen && (
+            <FullscreenBackButton
+              onBack={() => {
+                if (canNavBack()) navBack();
+                else setPage("chat");
+              }}
+            />
+          )}
         </div>
         <AppOverlayHost active={!showSplash} />
         <UpdateCardsHost active={!showSplash} />
@@ -393,7 +411,8 @@ export function AppShell() {
         "app-shell",
         !ready && "app-shell-boot",
         sidebarCollapsed && "sidebar-collapsed",
-        workPanelMaximized && "work-panel-maximized",
+        effectiveWorkPanelMaximized && "work-panel-maximized",
+        pluginsFullscreen && "plugins-fullscreen",
         showSplash && "is-booting",
       )}
       style={{ "--ds-sidebar-width": `${sidebarWidth}px` } as CSSProperties}

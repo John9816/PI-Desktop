@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { FullscreenBackButton } from "../../components/FullscreenBackButton";
 import { IconClose } from "../../components/icons";
 import { OverlayBackdrop, portalOverlay, TooltipButton } from "../../components/ui";
 import { ModalLayer } from "../../lib/portal-visibility";
@@ -7,8 +8,10 @@ import { useModalDialog } from "../../lib/use-modal-dialog";
 import { SettingsPage } from "./SettingsPage";
 
 /**
- * Settings as a modal dialog over the current page. The rail, search and
- * destinations are the same `SettingsPage`; only the frame is modal.
+ * Settings as a fullscreen modal over the current page. The rail, search and
+ * destinations are the same `SettingsPage`; only the frame is modal. The
+ * bottom-left back button returns to the page underneath (Usage opens this
+ * same surface on its tab, so it is fullscreen with the same way back).
  */
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
@@ -33,6 +36,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           data-surface="settings-dialog"
         >
           <SettingsPage />
+          <FullscreenBackButton onBack={onClose} />
           <TooltipButton
             type="button"
             className="icon-btn settings-dialog-close"

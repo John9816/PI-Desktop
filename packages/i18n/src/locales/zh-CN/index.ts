@@ -267,6 +267,7 @@ export const zhCN = {
     remoteProjects: "远程",
     plugins: "扩展",
     settings: "设置",
+    back: "返回",
     checkForUpdates: "检查更新",
     buildUnknown: "版本未知",
     search: "搜索",

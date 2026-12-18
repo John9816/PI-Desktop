@@ -64,6 +64,9 @@ test("footer sits on the sidebar content grid without a hairline", () => {
 test("footer Settings entry shares the 32px control line", () => {
   const block = globalStyles.match(/\.footer-settings\s*\{[^}]+\}/)?.[0] ?? "";
   assert.match(block, /height:\s*32px/);
+  // The label never squeezes into vertical CJK glyphs at narrow widths.
+  assert.match(block, /flex:\s*0 0 auto;/);
+  assert.match(globalStyles, /\.footer-settings > span\s*\{[^}]*white-space:\s*nowrap;/s);
   assert.match(block, /transition:[^;]*var\(--motion-duration-fast\)/);
   assert.doesNotMatch(globalStyles, /\.footer-action\s*\{/);
 });

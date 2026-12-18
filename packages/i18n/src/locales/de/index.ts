@@ -265,6 +265,7 @@ export const de = {
     "remoteProjects": "Remote",
     "plugins": "Erweiterungen",
     "settings": "Einstellungen",
+    back: "Zurück",
     "checkForUpdates": "Auf Updates prüfen",
     "buildUnknown": "Version unbekannt",
     "search": "Suche",

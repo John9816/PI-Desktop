@@ -274,6 +274,7 @@ export const tr = {
     remoteProjects: "Uzak",
     plugins: "Uzantılar",
     settings: "Ayarlar",
+    back: "Geri",
     checkForUpdates: "Güncellemeleri denetle",
     buildUnknown: "Sürüm bilinmiyor",
     search: "Ara",

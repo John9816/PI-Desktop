@@ -1097,22 +1097,41 @@
   line-height: var(--leading-none);
 }
 
+/*
+  Notifications open as a fullscreen page (sidebar-footer destination), not
+  a popover: it fills the window, the list column stays readable at a
+  centered measure, and the bottom-left back button returns.
+*/
 .notification-popover {
   position: fixed;
-  top: auto;
-  left: 0;
-  right: auto;
-  bottom: auto;
+  inset: 0;
   z-index: 60;
   display: flex;
-  width: min(360px, calc(100vw - 24px));
-  max-height: min(560px, calc(100vh - 58px));
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--ds-border-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--ds-bg-elevated-opaque);
-  box-shadow: var(--ds-shadow-dialog);
+  background: var(--ds-bg-primary);
+}
+
+.notification-fullscreen .notification-header,
+.notification-fullscreen .notification-filters,
+.notification-fullscreen .notification-list,
+.notification-fullscreen .notification-empty {
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+
+.notification-fullscreen .notification-header {
+  padding-top: calc(var(--ds-toolbar-height, 46px) + 18px);
+}
+
+.notification-fullscreen .notification-list {
+  flex: 1;
+  padding-bottom: 72px;
+}
+
+.notification-fullscreen .notification-empty {
+  flex: 1;
+  padding-bottom: 72px;
 }
 
 /* Portaled to document.body so the main pane cannot paint over the dialog. */
@@ -1323,18 +1342,6 @@
   max-width: 260px;
   font-size: var(--text-sm);
   line-height: var(--leading-body);
-}
-
-@media (max-width: 480px) {
-  .notification-popover {
-    position: fixed;
-    top: auto;
-    bottom: 8px;
-    right: 8px;
-    left: 8px;
-    width: auto;
-    max-height: calc(100vh - 16px);
-  }
 }
 
 .window-controls {

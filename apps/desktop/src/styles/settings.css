@@ -3,21 +3,34 @@
   shortcut recorder, toggles, and the appearance theme/language pickers.
 */
 
-/* Settings dialog: a large modal over the current page (rail + content). */
+/*
+  Settings dialog: a fullscreen modal over the current page (rail + content).
+  It fills the whole window with no viewport margin; the bottom-left back
+  button (and Escape / the top-right close) returns to the page underneath,
+  which keeps its state.
+*/
 .settings-dialog-overlay {
   /* z-dialog, like every other overlay: leaf popups (60) and toasts (50) keep
      painting above it. */
   z-index: 40;
+  padding: 0;
 }
 
 .settings-dialog {
   position: relative;
   display: flex;
-  width: min(100%, 1080px);
-  height: min(100%, 760px);
+  width: 100%;
+  height: 100%;
   overflow: hidden;
+  border: 0;
+  border-radius: 0;
   padding: 0;
   color: var(--ds-text-primary);
+}
+
+/* Keep the rail's last rows clear of the bottom-left back button. */
+.settings-dialog .settings-nav-scroll {
+  padding-bottom: 72px;
 }
 
 .settings-dialog-close {
@@ -4354,10 +4367,6 @@
 }
 
 @media (max-width: 760px) {
-  .settings-dialog-overlay {
-    padding: 12px;
-  }
-
   .settings-dialog .settings-shell-full .settings-nav {
     width: 200px;
     flex-basis: 200px;

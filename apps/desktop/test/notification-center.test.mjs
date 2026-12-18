@@ -65,20 +65,17 @@ test("notification content is localized and timestamps are relative", () => {
   assert.match(chineseCatalog, /failedBodyWithCode:/);
 });
 
-test("notification popover has bounded desktop and mobile layouts", () => {
+test("notification center is a fullscreen page, not a bounded popover", () => {
   assert.match(
     globalStyles,
-    /\.notification-popover\s*\{[^}]*width:\s*min\(360px, calc\(100vw - 24px\)\);[^}]*max-height:\s*min\(560px, calc\(100vh - 58px\)\);/s,
-  );
-  assert.match(
-    globalStyles,
-    /\.notification-popover\s*\{[^}]*position:\s*fixed;[^}]*top:\s*auto;[^}]*left:\s*0;/s,
+    /\.notification-popover\s*\{[^}]*position:\s*fixed;[^}]*inset:\s*0;/s,
   );
   assert.match(
     globalStyles,
     /\.notification-popover-portaled\s*\{[^}]*z-index:\s*60;/s,
   );
-  assert.match(componentSource, /style=\{\{ bottom: popoverPos\.bottom, left: popoverPos\.left \}\}/);
+  assert.match(componentSource, /notification-fullscreen/);
+  assert.doesNotMatch(componentSource, /popoverPos/);
   assert.match(globalStyles, /\.notification-badge\s*\{[^}]*var\(--ds-bg-sidebar\)/s);
   assert.match(globalStyles, /\.notification-list\s*\{[^}]*overflow-y:\s*auto;/s);
   assert.match(globalStyles, /\.notification-item\.unread\s*\{/);

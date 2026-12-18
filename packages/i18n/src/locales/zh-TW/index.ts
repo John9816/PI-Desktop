@@ -267,6 +267,7 @@ export const zhTW = {
     remoteProjects: "遠端",
     plugins: "擴充套件",
     settings: "設定",
+    back: "返回",
     checkForUpdates: "檢查更新",
     buildUnknown: "版本未知",
     search: "搜尋",

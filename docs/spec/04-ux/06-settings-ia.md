@@ -2,13 +2,15 @@
 
 ## 1. Settings root (modal dialog)
 
-Settings is a **modal dialog** over the current page (chat, Scheduled or
-Extensions). It is not a route: opening it records no navigation history and
-the page underneath keeps its state.
+Settings is a **fullscreen modal dialog** over the current page (chat,
+Scheduled or Extensions). It is not a route: opening it records no navigation
+history and the page underneath keeps its state. Usage opens this same
+surface on its tab, so it is fullscreen too.
 
 - Opened from the sidebar footer **Settings** entry, `Mod+,`, the native menu,
   global search hits and in-app deep links (`setSettingsTab` / `openSettings`).
-  Closed by the dialog's close button, `Escape`, or a press on the backdrop.
+  Closed by the bottom-left **Back** button (arrow + label, shared by the
+  fullscreen footer destinations), the dialog's close button, or `Escape`.
   `Escape` belongs to the innermost layer: a menu, shortcut recorder or nested
   dialog that handles it keeps the dialog open. Navigating to a page
   (`setPage`), selecting a session, creating a project, or **New task** closes
@@ -19,9 +21,9 @@ the page underneath keeps its state.
   while Settings is open and return on the same card afterwards.
 - Settings → About carries the startup-guide replay and the release-notes group
   (one row per shipped version, newest first).
-- The dialog is up to 1080 × 760px inside a 24px viewport margin (12px below
-  760px wide), portaled to the `#pi-desktop-overlays` host on the dialog layer
-  (z 40). Native plugin views beneath are hidden while it is open.
+- The dialog fills the whole window with no viewport margin, portaled to the
+  `#pi-desktop-overlays` host on the dialog layer (z 40). Native plugin views
+  beneath are hidden while it is open.
 - Each destination body is `SettingsDestinationContent`, shared with other
   surfaces (the startup guide embeds the Models destination) so a row behaves
   identically wherever it appears. Settings reads/writes go through
@@ -48,8 +50,9 @@ the page underneath keeps its state.
   (`.modal-layer-host`, one step above the dialog layer), so row "…" menus,
   pickers and market sheets stay clickable inside the dialog. The startup
   guide provides the same host for its embedded Models page.
-- Top of rail: the pill **Search settings…**. The rail has no footer action;
-  the dialog's close button sits at its top-right corner.
+- Top of rail: the pill **Search settings…**. The rail's bottom-left carries
+  the shared **Back** button; the dialog's close button sits at its top-right
+  corner.
 - The dialog is not a window drag region.
 - Info (About) carries a **Startup guide** row that replays the startup guide
   (`05-onboarding.md` §3) without resetting its first-launch marker, and above

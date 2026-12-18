@@ -264,6 +264,7 @@ export const ptBR = {
     remoteProjects: "Remoto",
     plugins: "Extensões",
     settings: "Configurações",
+    back: "Voltar",
     checkForUpdates: "Verificar atualizações",
     buildUnknown: "Versão desconhecida",
     search: "Pesquisar",

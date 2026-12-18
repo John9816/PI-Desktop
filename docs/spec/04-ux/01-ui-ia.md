@@ -404,7 +404,9 @@ schedule. Renaming an Hourly task does not restart its interval.
 
 ### 3.4 Extensions
 
-The Extensions destination is a focused plugin surface with a compact header and
+The Extensions destination is a fullscreen plugin surface: the sidebar and
+work panel step aside (staying mounted) and a bottom-left **Back** button
+(arrow + label) returns to the previous page. It has a compact header and
 only two tabs: **Installed** and **Marketplace**. Installed groups plugin cards
 by state — Needs attention / Updates available / Active / Turned off — as soft
 tiles in an auto-filling card grid under a group label (D296). Marketplace

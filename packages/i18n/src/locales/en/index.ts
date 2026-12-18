@@ -272,6 +272,7 @@ export const en = {
     remoteProjects: "Remote",
     plugins: "Extensions",
     settings: "Settings",
+    back: "Back",
     checkForUpdates: "Check for updates",
     buildUnknown: "Version unknown",
     search: "Search",

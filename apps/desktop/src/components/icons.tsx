@@ -5,6 +5,7 @@ import {
   Archive,
   ArchiveRestore,
   ArrowDown,
+  ArrowLeft,
   ArrowUp,
   ArrowUpDown,
   ArrowUpRight,
@@ -187,6 +188,7 @@ export const IconDiff = icon(FileDiff);
 export const IconSidebar = icon(PanelLeft);
 export const IconArrowUp = icon(ArrowUp);
 export const IconArrowDown = icon(ArrowDown);
+export const IconArrowLeft = icon(ArrowLeft);
 export const IconCopy = icon(Copy);
 /* Chat context menus: hand a message's rendered text to the platform selection. */
 export const IconTextSelect = icon(TextSelect);

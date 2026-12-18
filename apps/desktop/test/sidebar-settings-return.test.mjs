@@ -6,7 +6,7 @@ import { loadStyles } from "./helpers/styles.mjs";
 
 const idle = (collapsed = false, presented = true) => ({ collapsed, presented, phase: "idle" });
 
-test("Settings opens as a dialog over the mounted chat shell", async () => {
+test("Settings opens as a fullscreen dialog over the mounted chat shell", async () => {
   const [appShell, styles] = await Promise.all([
     readFile(new URL("../src/features/app/AppShell.tsx", import.meta.url), "utf8"),
     loadStyles(),
@@ -17,7 +17,7 @@ test("Settings opens as a dialog over the mounted chat shell", async () => {
   assert.match(appShell, /<AppOverlayHost active=\{!showSplash\} \/>/);
   assert.match(appShell, /<SearchDialog open=\{searchOpen\}/);
   assert.match(styles, /\.app-chat-shell\s*\{\s*display:\s*contents;/);
-  assert.match(styles, /\.settings-dialog\s*\{[^}]*width:\s*min\(100%, 1080px\);/);
+  assert.match(styles, /\.settings-dialog\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%;/s);
 });
 
 test("initial shell presentation and settings return never play sidebar entrance", () => {
