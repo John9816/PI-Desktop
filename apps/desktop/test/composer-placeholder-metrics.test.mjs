@@ -131,3 +131,19 @@ test("composer wires throttled metrics and vertical-rotation placeholder into th
   assert.match(composerStyles, /@keyframes composer-placeholder-rotate-out/);
   assert.match(composerStyles, /prefers-reduced-motion/);
 });
+
+test("toolbar keeps TTFT/TPS visible beyond the placeholder", async () => {
+  const [composer, toolbar, chip, hook] = await Promise.all([
+    read("../src/components/Composer.tsx"),
+    read("../src/features/chat/composer/ComposerToolbar.tsx"),
+    read("../src/features/chat/composer/ComposerRuntimeMetrics.tsx"),
+    read("../src/hooks/useComposerPlaceholder.ts"),
+  ]);
+  assert.match(composer, /runtimeMetrics=\{runtimeMetrics\}/);
+  assert.match(toolbar, /<ComposerRuntimeMetrics t=\{t\} metrics=\{runtimeMetrics\} \/>/);
+  assert.match(chip, /placeholderRuntimeMetrics/);
+  assert.match(chip, /composer-runtime-metrics/);
+  // The finished run's figures survive until the next run or session switch.
+  assert.match(hook, /runStarted/);
+  assert.doesNotMatch(hook, /running && metricsState\.sessionKey/);
+});

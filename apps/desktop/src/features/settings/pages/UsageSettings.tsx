@@ -1,9 +1,10 @@
+import { formatCompactTokenCount } from "@pi-desktop/shared";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatCompactTokenCount } from "@pi-desktop/shared";
+import { Panel } from "../../../components/ui";
 import { api } from "../../../lib/api";
 import { useAppStore } from "../../../stores/app-store";
-import { Panel } from "../../../components/ui";
+import { countSkillLoads, type SkillLoadCount } from "./usage-skill-loads";
 
 /**
  * duck-pi usage page (context insights): local-only aggregation over recent
@@ -33,12 +34,13 @@ type Totals = {
   firstTokenMs: number;
   streamingMs: number;
   toolMs: number;
+  skillLoads: number;
 };
 
 const EMPTY: Totals = {
   sessions: 0, messages: 0, toolCalls: 0, input: 0, output: 0, reasoning: 0,
   cacheRead: 0, cacheWrite: 0, total: 0, cost: 0, durationMs: 0,
-  firstTokenMs: 0, streamingMs: 0, toolMs: 0,
+  firstTokenMs: 0, streamingMs: 0, toolMs: 0, skillLoads: 0,
 };
 
 const HEAT_DAYS = 84;
@@ -74,7 +76,8 @@ export function UsageSettings() {
   const { t } = useTranslation();
   const sessions = useAppStore((s) => s.sessions);
   const [totals, setTotals] = useState<Totals | null>(null);
-  const [perSession, setPerSession] = useState<Array<{ id: string; title: string; total: number; tools: number }>>([]);
+  const [perSession, setPerSession] = useState<Array<{ id: string; title: string; total: number; tools: number; skills: number; cacheHit: string }>>([]);
+  const [perSkill, setPerSkill] = useState<SkillLoadCount[]>([]);
   const [perDay, setPerDay] = useState<Map<string, number>>(new Map());
 
   useEffect(() => {
@@ -83,12 +86,20 @@ export function UsageSettings() {
       const acc = { ...EMPTY };
       const rows: typeof perSession = [];
       const days = new Map<string, number>();
+      const skillCounts = new Map<string, number>();
       for (const session of sessions.slice(0, 50)) {
         try {
           const detail = await api.getSession(session.id);
           acc.sessions += 1;
           let sessionTotal = 0;
           let sessionTools = 0;
+          let sessionInput = 0;
+          let sessionCacheRead = 0;
+          const sessionSkills = countSkillLoads(detail.session?.messages ?? []);
+          acc.skillLoads += sessionSkills.total;
+          for (const row of sessionSkills.bySkill) {
+            skillCounts.set(row.id, (skillCounts.get(row.id) ?? 0) + row.count);
+          }
           for (const message of detail.session?.messages ?? []) {
             acc.messages += 1;
             if (message.role === "tool") {
@@ -101,6 +112,8 @@ export function UsageSettings() {
             const usage = message.usage;
             if (!usage) continue;
             acc.input += usage.inputTokens ?? 0;
+            sessionInput += usage.inputTokens ?? 0;
+            sessionCacheRead += usage.cacheReadTokens ?? 0;
             acc.output += usage.outputTokens ?? 0;
             acc.reasoning += usage.reasoningTokens ?? 0;
             acc.cacheRead += usage.cacheReadTokens ?? 0;
@@ -115,7 +128,13 @@ export function UsageSettings() {
               days.set(key, (days.get(key) ?? 0) + (usage.totalTokens ?? 0));
             }
           }
-          rows.push({ id: session.id, title: session.title, total: sessionTotal, tools: sessionTools });
+          rows.push({
+            id: session.id, title: session.title, total: sessionTotal, tools: sessionTools,
+            skills: sessionSkills.total,
+            cacheHit: sessionInput + sessionCacheRead === 0
+              ? "—"
+              : `${((sessionCacheRead / (sessionInput + sessionCacheRead)) * 100).toFixed(1)}%`,
+          });
         } catch {
           // A session that fails to load is skipped, not fatal.
         }
@@ -124,6 +143,10 @@ export function UsageSettings() {
         setTotals(acc);
         setPerSession(rows.sort((a, b) => b.total - a.total).slice(0, 10));
         setPerDay(days);
+        setPerSkill([...skillCounts.entries()]
+          .map(([id, count]) => ({ id, count }))
+          .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id))
+          .slice(0, 10));
       }
     })();
     return () => { cancelled = true; };
@@ -157,6 +180,7 @@ export function UsageSettings() {
     [t("settings.usageCost"), `$${totals.cost.toFixed(2)}`],
     [t("settings.usageCacheHit"), cacheHit],
     [t("settings.usageToolCalls"), String(totals.toolCalls)],
+    [t("settings.usageSkillLoads"), String(totals.skillLoads)],
     [t("settings.usageActive"), `${Math.round(totals.durationMs / 60000)}m`],
     [t("settings.usageInput"), formatCompactTokenCount(totals.input)],
     [t("settings.usageOutput"), formatCompactTokenCount(totals.output)],
@@ -210,12 +234,35 @@ export function UsageSettings() {
         ]} />
       </Panel>
       <Panel>
-        {perSession.map((row) => (
+        <div style={{ fontWeight: 600, marginBottom: 10 }}>{t("settings.usageSkillLoads")}</div>
+        {perSkill.length === 0 ? (
+          <div style={{ opacity: 0.7, fontSize: 12 }}>{t("settings.usageSkillLoadsEmpty")}</div>
+        ) : perSkill.map((row) => (
           <div key={row.id} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0" }}>
-            <span>{row.title}</span>
-            <span>{formatCompactTokenCount(row.total)} · {row.tools} tools</span>
+            <span>{row.id}</span>
+            <span>{row.count}</span>
           </div>
         ))}
+      </Panel>
+      <Panel>
+        <div style={{ fontWeight: 600, marginBottom: 10 }}>{t("settings.usageSessionCards")}</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 12 }}>
+          {perSession.map((row) => (
+            <div key={row.id} style={{
+              border: "1px solid color-mix(in oklab, currentColor 12%, transparent)",
+              borderRadius: 10, padding: 12,
+            }}>
+              <div style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={row.title}>
+                {row.title}
+              </div>
+              <div style={{ opacity: 0.7, fontSize: 12, marginTop: 6, display: "grid", gap: 2 }}>
+                <span>{t("settings.usageTokens")} {formatCompactTokenCount(row.total)}</span>
+                <span>{t("settings.usageCacheHit")} {row.cacheHit}</span>
+                <span>{t("settings.usageToolCalls")} {row.tools} · {t("settings.usageSkillLoads")} {row.skills}</span>
+              </div>
+            </div>
+          ))}
+        </div>
       </Panel>
     </div>
   );

@@ -32,6 +32,7 @@ import type {
   ThinkingLevel,
   ThinkingProtocol,
   ModelBinding,
+  ModelCatalogEntry,
 } from "@pi-desktop/shared";
 import { genericModelConfig, modelConfigWithBinding, transcriptConfigFromPi, type ModelConfig } from "@pi-desktop/agent-runtime";
 import { resolveBindingLimits } from "@pi-desktop/shared";
@@ -1913,6 +1914,68 @@ export class ModelsDevCatalog {
         return true;
       });
     return [...chatAndPublished, ...operationRows];
+  }
+
+  /**
+   * Browse/search the loaded snapshot for the settings catalog browser.
+   *
+   * Snapshot read only: callers `ensureLoaded()` first, and a failed refresh
+   * simply leaves the bundled/previous snapshot answering here. Every query
+   * token must match the provider, model id, display name or family; an
+   * empty query browses from the top of the catalog. The same model under
+   * several providers stays as several rows — comparing their published
+   * prices is the point of the browser. `total` counts every match so the
+   * UI can say when the page is truncated.
+   */
+  searchCatalog(input: { query?: string; limit?: number }): {
+    entries: ModelCatalogEntry[];
+    total: number;
+  } {
+    const limit = Math.min(100, Math.max(1, Math.trunc(input.limit ?? 50) || 50));
+    const tokens = (input.query ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const scored: Array<{ entry: ModelCatalogEntry; score: number }> = [];
+    for (const provider of this.providers.values()) {
+      for (const model of provider.models) {
+        const haystack = [
+          provider.providerKey,
+          provider.name,
+          model.modelId,
+          model.displayName,
+          model.family ?? "",
+        ].join(" ").toLowerCase();
+        if (!tokens.every((token) => haystack.includes(token))) continue;
+        const modelId = model.modelId.toLowerCase();
+        const query = tokens.join(" ");
+        const score = !query ? 0
+          : modelId === query ? 4
+          : modelId.startsWith(query) ? 3
+          : provider.providerKey.toLowerCase() === query ? 2
+          : model.displayName.toLowerCase().includes(query) ? 1
+          : 0;
+        scored.push({
+          score,
+          entry: {
+            providerKey: provider.providerKey,
+            providerName: provider.name,
+            ...(provider.api ? { providerApi: provider.api } : {}),
+            modelId: model.modelId,
+            displayName: model.displayName,
+            ...(model.family ? { family: model.family } : {}),
+            reasoning: model.reasoning,
+            ...(model.toolCall !== undefined ? { toolCall: model.toolCall } : {}),
+            ...(model.releaseDate ? { releaseDate: model.releaseDate } : {}),
+            ...(model.status ? { status: model.status } : {}),
+            limit: model.limit,
+            ...(model.cost ? { cost: model.cost } : {}),
+          },
+        });
+      }
+    }
+    scored.sort((left, right) =>
+      right.score - left.score ||
+      left.entry.providerName.localeCompare(right.entry.providerName) ||
+      left.entry.modelId.localeCompare(right.entry.modelId));
+    return { entries: scored.slice(0, limit).map(({ entry }) => entry), total: scored.length };
   }
 
   /** models.dev provider key for a configured row, when the catalog knows it. */

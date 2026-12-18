@@ -590,10 +590,19 @@ models absent from the snapshot.
 
 ## 13. Search behavior
 
-There is no catalog search channel. The models a user chooses from are the ones
-their service returned, and that list is short enough to filter in the renderer:
-the provider form matches the typed text against model id and display name with
-a plain case-insensitive substring test.
+The provider form's model list is the one their service returned, short enough
+to filter in the renderer: it matches the typed text against model id and
+display name with a plain case-insensitive substring test.
+
+Separately, Settings offers a models.dev catalog browser
+(`providers/searchModelCatalog`): a snapshot read in the main process that
+searches every published provider/model by model id, display name, provider
+and family, shows published per-1M-token prices and context limits, and adds
+a model to one of the user's own services in one click (binding seeded from
+the catalog record). Browsing works offline on the bundled snapshot; a failed
+refresh keeps the previous snapshot answering. The browser never creates a
+service or stores a key, and plugin-declared / vendor-account rows are not
+add targets.
 
 The Composer picker likewise searches the **configured** models only, matching
 model id, display name, published family and the account-aware provider display
@@ -604,9 +613,9 @@ against a returned one, so a hand-typed `GPT-5` and a published `gpt-5` are the
 same model to the check mark, the toggle and the duplicate guard.
 ## 14. Acceptance criteria
 
-- [ ] the model list a user chooses from is the one their service returned; the
-      bundled catalog is never offered as a browsable list of every published
-      model
+- [ ] the provider form's model list is the one their service returned; the
+      bundled catalog is browsable only in the Settings catalog browser, which
+      adds models to an existing user-owned service and creates nothing
 - [ ] the catalog is consulted only when the endpoint publishes nothing usable,
       and that result is reported as `catalog`, is not cached, and carries the
       discovery error

@@ -364,6 +364,8 @@ export const IPC = {
     providersLookupModel: "pi-desktop/providers/lookupModel",
     providersRefreshModelCatalog: "pi-desktop/providers/refreshModelCatalog",
     providersModelCatalogStatus: "pi-desktop/providers/modelCatalogStatus",
+    /** Search/browse the local models.dev snapshot (no network, no host call). */
+    providersSearchModelCatalog: "pi-desktop/providers/searchModelCatalog",
     providersOauthVendors: "pi-desktop/providers/oauth/vendors",
     providersOauthStart: "pi-desktop/providers/oauth/start",
     providersOauthRespond: "pi-desktop/providers/oauth/respond",

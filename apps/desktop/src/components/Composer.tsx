@@ -50,7 +50,8 @@ import {
   thinkingProviderForModel,
   type ComposerPrefill,
 } from "../features/chat/composer/model";
-import { editorSelectionRange } from "../features/chat/composer/editor";
+import { editorSelectionRange, readEditorValue, setEditorCaret } from "../features/chat/composer/editor";
+import { api } from "../lib/api";
 import { useComposerAttachments } from "../features/chat/composer/hooks/useComposerAttachments";
 import { useComposerCompletions } from "../features/chat/composer/hooks/useComposerCompletions";
 import { useComposerDraft } from "../features/chat/composer/hooks/useComposerDraft";
@@ -223,6 +224,25 @@ export function Composer({
     insertNewlineInEditor,
     handleInput,
   } = draft;
+  // duck-pi report panel "add to chat": append the quote to this session's
+  // draft (never replaces typed text); each quote id inserts at most once.
+  const insertedChatQuoteRef = useRef<string | null>(null);
+  useEffect(() => api.onBrowserState((state) => {
+    const quote = state.chatQuote;
+    if (!quote || quote.id === insertedChatQuoteRef.current) return;
+    if (state.sessionId && state.sessionId !== activeSessionId) return;
+    insertedChatQuoteRef.current = quote.id;
+    setValue((current) =>
+      current && !current.endsWith("\n") ? `${current}\n\n${quote.text}\n\n` : `${current}${quote.text}\n\n`,
+    );
+    requestAnimationFrame(() => {
+      const element = ref.current;
+      if (!element) return;
+      element.focus();
+      setEditorCaret(element, readEditorValue(element).length);
+    });
+  }), [activeSessionId, ref, setValue]);
+
   const inputHistory = useComposerInputHistory({
     draftKey,
     referenceSessionId,
@@ -721,6 +741,7 @@ export function Composer({
             thinkingLabel={thinkingLabel}
             modelFastMode={sessionFastModeActive(provider, modelId, activeSession ?? draftConfiguration)}
             contextUsage={composerContextUsage ?? null}
+            runtimeMetrics={runtimeMetrics}
             value={value}
             modelReady={modelReady}
             revisingPlan={Boolean(revisionPlan)}

@@ -78,15 +78,30 @@ export function useComposerPlaceholder({
     };
   }, [running, allowIdleRotation]);
 
+  const prevRunningRef = useRef(running);
+
   // Refresh on events that can change the stream (message count / phase) with
   // the same one-second cap as the timer.
   useEffect(() => {
     const sessionChanged = lastSessionRef.current !== sessionKey;
     lastSessionRef.current = sessionKey;
+    const runStarted = running && !prevRunningRef.current;
+    prevRunningRef.current = running;
     if (!running) {
       lastRefreshRef.current = undefined;
-      setMetricsState({ sessionKey, metrics: undefined });
+      // Keep the finished run's TTFT/TPS for the toolbar chip; only a
+      // session switch drops it. The placeholder reads metrics solely
+      // while running, so retaining them changes nothing there.
+      if (sessionChanged) {
+        setMetricsState({ sessionKey, metrics: undefined });
+      }
       return;
+    }
+    if (runStarted && !sessionChanged) {
+      // A new run must not inherit the previous run's figures while it is
+      // still waiting for its first token.
+      lastRefreshRef.current = undefined;
+      setMetricsState({ sessionKey, metrics: undefined });
     }
     const now = Date.now();
     if (
@@ -122,7 +137,7 @@ export function useComposerPlaceholder({
     () => ({
       running,
       metrics:
-        running && metricsState.sessionKey === sessionKey
+        metricsState.sessionKey === sessionKey
           ? metricsState.metrics
           : undefined,
       compactIndex,

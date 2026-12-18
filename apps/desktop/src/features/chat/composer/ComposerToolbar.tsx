@@ -25,6 +25,8 @@ import {
 import { LiveVoiceControls } from "../../voice/live/LiveVoiceControls";
 import { ComputerUseIndicator } from "../../computer-use/ComputerUseIndicator";
 import { ComposerModelPicker } from "./ComposerModelPicker";
+import { ComposerRuntimeMetrics } from "./ComposerRuntimeMetrics";
+import type { ComposerRuntimeMetrics as RuntimeMetrics } from "../../../lib/composer-placeholder-metrics";
 import type { useComposerModelMenu } from "./hooks/useComposerModelMenu";
 
 type ModelMenuController = ReturnType<typeof useComposerModelMenu>;
@@ -56,6 +58,8 @@ export type ComposerToolbarProps = {
   /** The selected model asks for OpenAI's priority tier (ADR 0334). */
   modelFastMode?: boolean;
   contextUsage: ContextUsage | null;
+  /** TTFT/TPS of the current or most recent run, when measured. */
+  runtimeMetrics?: RuntimeMetrics;
   value: string;
   modelReady: boolean;
   revisingPlan?: boolean;
@@ -99,6 +103,7 @@ export function ComposerToolbar({
   thinkingLabel,
   modelFastMode = false,
   contextUsage,
+  runtimeMetrics,
   value,
   modelReady,
   revisingPlan,
@@ -193,6 +198,7 @@ export function ComposerToolbar({
 
       <div className="composer-right">
         {localToolsAllowed ? <ComposerControlSlots side="right" /> : null}
+        <ComposerRuntimeMetrics t={t} metrics={runtimeMetrics} />
         {contextUsage ? <ContextUsageInspector {...contextUsage} /> : null}
         <ComposerModelPicker
           t={t}

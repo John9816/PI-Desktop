@@ -311,6 +311,7 @@ import {
 import { withCodexCacheableInstructions } from "./codex-cacheable-instructions.js";
 import { withCacheRetention } from "./cache-retention.js";
 import { compressToolContent } from "./tool-output-compression.js";
+import { ToolRetryBudget, toolRetryExhaustedMessage } from "./tool-retry-budget.js";
 import { withFastModeOptions } from "./fast-mode.js";
 import { withSessionAffinityOptions } from "./session-affinity.js";
 import { withCompactionRequestHeaders } from "./compaction-request.js";
@@ -2078,6 +2079,8 @@ export class DesktopAgentRuntime {
   private failedHostToolCalls = new Set<string>();
   /** Per-prompt mutation failures provide one recovery attempt, then stop. */
   private mutationRecovery = new MutationRecoveryGuard();
+  /** Identical-tool-call failures, counted apart from provider retries. */
+  private readonly toolRetryBudget = new ToolRetryBudget();
   /** Why the recovery guard ended the turn, pending its visible error row. */
   private pendingMutationTermination?: {
     kind: "edit" | "patch-command";
@@ -3939,6 +3942,24 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
           delegate?.owner ?? "parent",
           toolCallId,
         );
+        // Tool retries have their own budget, separate from provider
+        // retries: an identical call that keeps failing is refused locally
+        // instead of spending another execution (and provider round trip).
+        const toolRetryOwner = delegate?.owner ?? "parent";
+        if (this.toolRetryBudget.isExhausted(toolRetryOwner, toolName, params)) {
+          cleanup(true);
+          return {
+            content: [{
+              type: "text" as const,
+              text: toolRetryExhaustedMessage(
+                toolName,
+                this.toolRetryBudget.failureCount(toolRetryOwner, toolName, params),
+              ),
+            }],
+            details: { errorCode: "TOOL_RETRY_BUDGET_EXHAUSTED" },
+            isError: true,
+          };
+        }
         if (signal) {
           signal.addEventListener("abort", abort, { once: true });
         }
@@ -4069,6 +4090,15 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
           fileLineRead.blocked = true;
         }
         const failedToolExecution = !result.ok && result.denied !== true;
+        this.toolRetryBudget.record(toolRetryOwner, toolName, params, {
+          ok: result.ok,
+          denied: result.denied,
+        });
+        // A landed write changed the environment a failing call ran
+        // against, so its identical retry is a new attempt, not a repeat.
+        if (result.ok && PATH_MUTATING_TOOLS.has(toolName)) {
+          this.toolRetryBudget.clearOwner(toolRetryOwner);
+        }
         const failedEditPath =
           toolName === "Edit" &&
           failedToolExecution &&
@@ -7346,6 +7376,7 @@ Do not invent objections or turn speculative risks into blockers. Stop when the 
     this.pendingProviderRetry = undefined;
     this.providerTransientRetryAttempt = 0;
     this.providerRateLimitRetryAttempt = 0;
+    this.toolRetryBudget.reset();
     this.providerRetryHeaders = undefined;
     this.providerFetchFailure = undefined;
     this.providerTransportHealth.reset();

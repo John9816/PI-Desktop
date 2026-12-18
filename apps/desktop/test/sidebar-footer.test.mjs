@@ -31,18 +31,22 @@ test("the sidebar footer is an action bar, not a fabricated identity", () => {
   }
 });
 
-test("footer keeps only Settings and the version chip", () => {
+test("footer is the bottom icon bar: Settings, extensions, usage, notifications, version", () => {
   assert.deepEqual(
     [...footerSource.matchAll(/data-nav="([^"]+)"/g)].map((match) => match[1]),
-    ["settings", "build"],
+    ["settings", "extensions", "usage", "build"],
   );
   // Settings is a labelled entry that opens the Settings dialog.
   assert.match(footerSource, /className=\{cx\("footer-settings", settingsOpen && "active"\)\}/);
   assert.match(footerSource, /aria-haspopup="dialog"/);
   assert.match(footerSource, /onClick=\{\(\) => openSettings\(\)\}/);
   assert.match(footerSource, /t\("nav\.settings"\)/);
-  // The notification entry is gone from the sidebar (issue #2431).
-  assert.doesNotMatch(sidebarSource, /NotificationCenter/);
+  // Extensions reaches the plugin marketplace; usage goes straight to
+  // Settings → Usage instead of the last-open tab.
+  assert.match(footerSource, /t\("nav\.pluginMarket"\)/);
+  assert.match(footerSource, /onClick=\{\(\) => openSettings\("usage"\)\}/);
+  // Notifications live in the bottom bar (duck-pi spec; reverses #2431).
+  assert.match(footerSource, /<NotificationCenter \/>/);
   // Logs live in Settings → About; the footer stays down to daily controls.
   assert.doesNotMatch(sidebarSource, /openLogs/);
 });

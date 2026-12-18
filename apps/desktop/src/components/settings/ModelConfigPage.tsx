@@ -43,6 +43,7 @@ import { VendorAccountDialog, type VendorAccountForm } from "./VendorAccountDial
 import { ModelConfigImportPanel } from "../../features/settings/imports/ModelConfigImportPanel";
 import { ImportToggleButton } from "../../features/settings/import-workbench";
 import { JevSettingsCard } from "./JevSettingsCard";
+import { ModelCatalogBrowser } from "./ModelCatalogBrowser";
 import { JEV_SERVICE } from "./service-catalog";
 import { isPluginCatalogSetupForProvider } from "./provider-setup-mode";
 
@@ -126,6 +127,7 @@ export function ModelConfigPage() {
   const testingRows = useRowBusy();
   const [changingImageModel, setChangingImageModel] = useState(false);
   const [refreshingCatalog, setRefreshingCatalog] = useState(false);
+  const [catalogBrowseOpen, setCatalogBrowseOpen] = useState(false);
   const [catalogStatus, setCatalogStatus] = useState<CatalogStatus | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const {
@@ -560,6 +562,14 @@ export function ModelConfigPage() {
         <Button
           variant="ghost"
           size="sm"
+          aria-expanded={catalogBrowseOpen}
+          onClick={() => setCatalogBrowseOpen((open) => !open)}
+        >
+          <span>{t(catalogBrowseOpen ? "settings.catalogBrowseHide" : "settings.catalogBrowse")}</span>
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           disabled={refreshingCatalog}
           onClick={() => void refreshCatalog()}
         >
@@ -573,6 +583,14 @@ export function ModelConfigPage() {
           </span>
         </Button>
       </div>
+
+      {catalogBrowseOpen ? (
+        <ModelCatalogBrowser
+          providers={providers}
+          onAdded={refreshProviders}
+          showToast={showToast}
+        />
+      ) : null}
 
       <JevSettingsCard
         settings={settings}

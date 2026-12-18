@@ -75,6 +75,7 @@ export type ProviderIpcDependencies = {
     | "modelConfigFor"
     | "settingsMetadataFor"
     | "publishedModelFor"
+    | "searchCatalog"
   >;
   vendorOAuth: VendorOAuth;
   logger: Pick<Logger, "app">;
@@ -169,6 +170,19 @@ export function registerProviderIpc({
           ? modelInfoFromModelsDev(model, input?.providerId ?? "")
           : modelsDevCatalog.settingsMetadataFor?.({ providerId: input?.providerId, vendorKey: lookupVendorKey, baseUrl: input?.baseUrl, modelId }) ?? null,
       };
+    },
+  );
+  // Catalog browser: search the loaded snapshot only. ensureLoaded reads the
+  // bundled file (or keeps a refreshed in-memory copy), so browsing works
+  // offline and a failed refresh degrades to the previous snapshot.
+  handle(
+    IPC.invoke.providersSearchModelCatalog,
+    async (input: { query?: string; limit?: number }) => {
+      await modelsDevCatalog.ensureLoaded();
+      return modelsDevCatalog.searchCatalog({
+        query: typeof input?.query === "string" ? input.query.slice(0, 200) : "",
+        limit: typeof input?.limit === "number" ? input.limit : undefined,
+      });
     },
   );
   handle(IPC.invoke.providersCreate, async (input: unknown) => {

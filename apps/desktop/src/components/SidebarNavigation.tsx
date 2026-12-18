@@ -9,7 +9,14 @@ import {
 } from "../features/plugin-pages/SidebarPluginEntries";
 import { useAppStore } from "../stores/app-store";
 import { AuthAccountRow } from "../features/auth/AuthChrome";
-import { IconClock, IconNewSession, IconPlug, IconSettings } from "./icons";
+import { NotificationCenter } from "./NotificationCenter";
+import {
+  IconActivity,
+  IconClock,
+  IconNewSession,
+  IconPlug,
+  IconSettings,
+} from "./icons";
 import { cx, TooltipButton } from "./ui";
 
 /**
@@ -102,13 +109,22 @@ export function SidebarPrimaryNav({
 }
 
 /**
- * Footer block: the duck-pi account row, then Settings on the left with
- * the build/version chip on the right.
+ * Footer block: the duck-pi account row, then the bottom icon bar —
+ * Settings (labelled), extensions, usage (straight to Settings → Usage)
+ * and notifications — with the build/version chip on the right.
  */
 export function SidebarFooter() {
   const { t } = useTranslation();
+  const page = useAppStore((s) => s.page);
+  const setPage = useAppStore((s) => s.setPage);
+  const navBack = useAppStore((s) => s.navBack);
+  const canNavBack = useAppStore((s) => s.canNavBack);
   const settingsOpen = useAppStore((s) => s.settingsOpen);
+  const settingsTab = useAppStore((s) => s.settingsTab);
   const openSettings = useAppStore((s) => s.openSettings);
+  const showPluginMarket = useAppStore((s) =>
+    sidebarModuleVisible(s.settings?.sidebarModules, "pluginMarket"),
+  );
   const setSettingsTab = useAppStore((s) => s.setSettingsTab);
   const setSettingsAnchor = useAppStore((s) => s.setSettingsAnchor);
   const version = useAppStore((s) => s.version);
@@ -148,6 +164,47 @@ export function SidebarFooter() {
           <IconSettings size={15} aria-hidden />
           <span>{t("nav.settings")}</span>
         </button>
+
+        {showPluginMarket && (
+          <TooltipButton
+            type="button"
+            className={cx("footer-icon-btn", page === "plugins" && "active")}
+            data-nav="extensions"
+            tooltip={t("nav.pluginMarket")}
+            ariaLabel={t("nav.pluginMarket")}
+            aria-current={page === "plugins" ? "page" : undefined}
+            onClick={() => {
+              // Same destination and toggle-back as the primary nav entry.
+              if (page === "plugins") {
+                if (canNavBack()) navBack();
+                else setPage("chat");
+                return;
+              }
+              usePluginBrowseState.getState().setTab("market");
+              setPage("plugins");
+            }}
+          >
+            <IconPlug size={15} aria-hidden />
+          </TooltipButton>
+        )}
+
+        <TooltipButton
+          type="button"
+          className={cx(
+            "footer-icon-btn",
+            settingsOpen && settingsTab === "usage" && "active",
+          )}
+          data-nav="usage"
+          tooltip={t("settings.usage")}
+          ariaLabel={t("settings.usage")}
+          aria-haspopup="dialog"
+          aria-expanded={settingsOpen && settingsTab === "usage"}
+          onClick={() => openSettings("usage")}
+        >
+          <IconActivity size={15} aria-hidden />
+        </TooltipButton>
+
+        <NotificationCenter />
 
         {showBuildVersion && (
           <TooltipButton

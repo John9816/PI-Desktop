@@ -84,7 +84,8 @@
   background: var(--ds-tool-row-bg);
 }
 
-.footer-notification {
+.footer-notification,
+.footer-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -97,12 +98,14 @@
     color var(--motion-duration-fast) var(--motion-ease-out);
 }
 
-.footer-notification:hover {
+.footer-notification:hover,
+.footer-icon-btn:hover {
   background: var(--ds-bg-hover);
   color: var(--ds-text-primary);
 }
 
-.footer-notification.active {
+.footer-notification.active,
+.footer-icon-btn.active {
   background: var(--ds-bg-active);
   color: var(--ds-text-primary);
 }

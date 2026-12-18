@@ -28,7 +28,7 @@ const [
     readStoreSource(),
     readAppSource(),
     read("../src/features/app/useAppShellRuntime.tsx"),
-    read("../src/components/Sidebar.tsx"),
+    read("../src/components/SidebarNavigation.tsx"),
     read("../electron/main/plugin-runtime.ts"),
   ]);
 
@@ -67,9 +67,9 @@ test("terminal notifications flow from host completion to the renderer", () => {
   assert.match(storeSource, /receiveNotification:/);
   assert.match(storeSource, /unreadNotificationCount/);
   assert.match(appSource, /api\.onNotificationChanged/);
-  // The sidebar no longer carries a notification entry (issue #2431); the
-  // durable inbox state keeps flowing for sidebar outcome badges.
-  assert.doesNotMatch(sidebarSource, /<NotificationCenter\b/);
+  // The notification entry sits in the sidebar bottom icon bar (duck-pi
+  // spec; reverses #2431), fed by the same durable inbox state.
+  assert.match(sidebarSource, /<NotificationCenter\b/);
   assert.doesNotMatch(appSource, /<NotificationCenter\b/);
   const changedHandler = appSource.match(
     /api\.onNotificationChanged[\s\S]*?\n\s*\}\);/,

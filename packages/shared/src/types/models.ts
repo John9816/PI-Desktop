@@ -369,6 +369,28 @@ export type ModelInfo = {
 };
 
 /**
+ * One models.dev catalog row as the settings catalog browser lists it: the
+ * published provider, model identity, limits and per-million-token prices.
+ * Prices are USD per 1M tokens, exactly as models.dev publishes them; an
+ * absent price means the catalog does not publish one, never "free".
+ */
+export type ModelCatalogEntry = {
+  providerKey: string;
+  providerName: string;
+  /** Published API base URL for this provider, when the catalog states one. */
+  providerApi?: string;
+  modelId: string;
+  displayName: string;
+  family?: string;
+  reasoning: boolean;
+  toolCall?: boolean;
+  releaseDate?: string;
+  status?: string;
+  limit: ModelLimit;
+  cost?: ModelCost;
+};
+
+/**
  * Built-in themes, or `plugin:<pluginId>:<themeId>` for a theme contributed by
  * a plugin. The shell falls back to `system` when the provider goes away.
  */

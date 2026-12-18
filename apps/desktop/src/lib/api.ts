@@ -67,6 +67,7 @@ import type {
   MarketSource,
   McpCatalogEntry,
   SkillCatalogEntry,
+  ModelCatalogEntry,
   ModelInfo,
   McpServerInput,
   McpServerRecord,
@@ -1130,6 +1131,12 @@ export const api = {
         lastError?: string;
       };
     }>(IPC.invoke.providersModelCatalogStatus),
+  /** Browse/search the local models.dev snapshot; no network or host call. */
+  searchModelCatalog: (input: { query?: string; limit?: number }) =>
+    invoke<{ entries: ModelCatalogEntry[]; total: number }>(
+      IPC.invoke.providersSearchModelCatalog,
+      input,
+    ),
   /** Vendor catalog plus every locally configured account for each vendor. */
   listOauthVendors: () =>
     invoke<{ vendors: OAuthVendor[] }>(IPC.invoke.providersOauthVendors),

@@ -548,6 +548,27 @@
   min-height: 28px;
 }
 
+/* TTFT/TPS of the current or most recent run; quiet tabular figures that
+   yield to the model picker when the composer gets narrow. */
+.composer-runtime-metrics {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 4px;
+  color: var(--ds-text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-none);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container composer-stack (max-width: 640px) {
+  .composer-runtime-metrics {
+    display: none;
+  }
+}
+
 .btn.composer-plan-revision {
   height: 28px;
   flex: 0 0 auto;

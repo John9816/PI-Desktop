@@ -113,7 +113,11 @@ export type WorkspaceDiff = {
   truncated?: boolean;
 };
 
-export const BROWSER_ACTIONS = ["back", "forward", "reload", "stop", "present", "copyImage", "download"] as const;
+export const BROWSER_ACTIONS = [
+  "back", "forward", "reload", "stop", "present", "copyImage", "download",
+  // duck-pi report panel: quote into chat, annotate, theme, font size.
+  "addToChat", "annotate", "toggleTheme", "fontSmaller", "fontLarger",
+] as const;
 
 export type BrowserAction = (typeof BROWSER_ACTIONS)[number];
 
@@ -136,4 +140,10 @@ export type BrowserState = {
   audioMuted?: boolean;
   /** The page is currently producing audio (reported even while muted). */
   audible?: boolean;
+  /**
+   * One-shot "add to chat" quote from the report panel (title/path/selection).
+   * The id is unique per click; the renderer inserts each id at most once, so
+   * later state publishes carrying the same quote are harmless.
+   */
+  chatQuote?: { id: string; text: string };
 };

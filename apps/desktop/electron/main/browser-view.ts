@@ -122,6 +122,71 @@ function resolveBrowserLocalFile(raw: string, root: string | null): string | nul
   return resolveLocalFile(trimmed, root);
 }
 
+
+/**
+ * duck-pi report panel scripts, injected into the previewed page only.
+ * Annotate toggles a pen overlay canvas sized to the whole document:
+ * first click creates it and enables drawing, next click parks it
+ * (marks stay, page is usable again), next re-enables drawing.
+ */
+const ANNOTATE_SCRIPT = `(() => {
+  const ID = "duck-pi-annotate";
+  let canvas = document.getElementById(ID);
+  if (canvas) {
+    const on = canvas.style.pointerEvents !== "none";
+    canvas.style.pointerEvents = on ? "none" : "auto";
+    canvas.style.cursor = on ? "" : "crosshair";
+    return !on;
+  }
+  const doc = document.documentElement;
+  canvas = document.createElement("canvas");
+  canvas.id = ID;
+  const width = Math.max(doc.scrollWidth, window.innerWidth);
+  const height = Math.max(doc.scrollHeight, window.innerHeight);
+  canvas.width = width;
+  canvas.height = height;
+  canvas.style.cssText =
+    "position:absolute;left:0;top:0;z-index:2147483647;cursor:crosshair;touch-action:none;" +
+    "width:" + width + "px;height:" + height + "px;";
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  ctx.strokeStyle = "rgba(230, 40, 40, 0.85)";
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  let drawing = false;
+  let last = null;
+  canvas.addEventListener("pointerdown", (event) => {
+    drawing = true;
+    last = { x: event.pageX, y: event.pageY };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (!drawing || !last) return;
+    ctx.beginPath();
+    ctx.moveTo(last.x, last.y);
+    ctx.lineTo(event.pageX, event.pageY);
+    ctx.stroke();
+    last = { x: event.pageX, y: event.pageY };
+  });
+  const stop = () => { drawing = false; last = null; };
+  canvas.addEventListener("pointerup", stop);
+  canvas.addEventListener("pointercancel", stop);
+  return true;
+})()`;
+
+/** Invert the page (dark reports read light and vice versa); media re-inverts. */
+function themeScript(inverted: boolean): string {
+  const add = inverted
+    ? 'const style = document.createElement("style"); style.id = ID;'
+      + 'style.textContent = "html{filter:invert(1) hue-rotate(180deg);background:#fff}"'
+      + ' + "img,video,canvas,svg{filter:invert(1) hue-rotate(180deg)}";'
+      + "document.head.appendChild(style);"
+    : "";
+  return "(() => { const ID = 'duck-pi-theme';"
+    + " document.getElementById(ID)?.remove(); " + add + " })()";
+}
+
 export class BrowserPane {
   private static readonly sharedBackingHost = new BrowserBackingHost();
   private view: WebContentsView | null = null;
@@ -147,6 +212,10 @@ export class BrowserPane {
   /** User-owned tab mute; survives guest recreation, never persisted. */
   private audioMuted = false;
   private audible = false;
+  /** duck-pi report panel prefs; reapplied after each load, never persisted. */
+  private reportThemeInverted = false;
+  private reportZoom = 1;
+  private chatQuote: { id: string; text: string } | null = null;
 
   private readonly onOpenUrl?: (url: string) => void;
   private readonly backingHost: BrowserBackingHost;
@@ -188,6 +257,7 @@ export class BrowserPane {
       canGoForward: wc.navigationHistory.canGoForward(),
       audioMuted: this.audioMuted,
       audible: this.audible,
+      ...(this.chatQuote ? { chatQuote: this.chatQuote } : {}),
     };
   }
 
@@ -358,6 +428,17 @@ export class BrowserPane {
         .catch(() => undefined);
     } else if (action === "download") {
       void this.downloadPage(wc);
+    } else if (action === "addToChat") {
+      void this.addToChat(wc);
+    } else if (action === "annotate") {
+      void wc.executeJavaScript(ANNOTATE_SCRIPT).catch(() => undefined);
+    } else if (action === "toggleTheme") {
+      this.reportThemeInverted = !this.reportThemeInverted;
+      void wc.executeJavaScript(themeScript(this.reportThemeInverted)).catch(() => undefined);
+    } else if (action === "fontSmaller" || action === "fontLarger") {
+      const step = action === "fontLarger" ? 0.1 : -0.1;
+      this.reportZoom = Math.min(2, Math.max(0.5, Math.round((this.reportZoom + step) * 10) / 10));
+      wc.setZoomFactor(this.reportZoom);
     }
   }
 
@@ -379,6 +460,40 @@ export class BrowserPane {
       }
     } catch {
       // A failed save is silent; the page itself is untouched.
+    }
+  }
+
+  /** Quote the report (title, path/URL, selection) into the chat composer. */
+  private async addToChat(wc: WebContents): Promise<void> {
+    const url = wc.getURL();
+    if (!url) return;
+    let selection = "";
+    try {
+      const picked: unknown = await wc.executeJavaScript(
+        "String(window.getSelection ? window.getSelection() : '').trim().slice(0, 500)",
+      );
+      if (typeof picked === "string") selection = picked;
+    } catch {
+      // No selection is fine; the title/path quote still lands.
+    }
+    const localPath = url.startsWith("file:") ? fileUrlToLocalPath(url) : null;
+    const title = wc.getTitle().trim();
+    const lines = [title, localPath ?? url, selection ? `"${selection}"` : ""]
+      .filter(Boolean)
+      .map((line) => `> ${line}`);
+    this.chatQuote = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      text: lines.join("\n"),
+    };
+    const state = this.getState();
+    if (state) this.onState(state);
+  }
+
+  /** Report theme/zoom survive live reloads of the previewed file. */
+  private applyReportPrefs(wc: WebContents): void {
+    if (this.reportZoom !== 1) wc.setZoomFactor(this.reportZoom);
+    if (this.reportThemeInverted) {
+      void wc.executeJavaScript(themeScript(true)).catch(() => undefined);
     }
   }
 
@@ -612,6 +727,7 @@ export class BrowserPane {
       push();
     });
     wc.on("page-title-updated", push);
+    wc.on("did-finish-load", () => this.applyReportPrefs(wc));
     wc.on(
       "did-fail-load",
       (_event, _errorCode, _errorDescription, validatedUrl, isMainFrame) => {

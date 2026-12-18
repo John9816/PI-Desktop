@@ -25,6 +25,7 @@ import { cx, TooltipButton } from "../../components/ui";
 import { WindowControls } from "../../components/WindowControls";
 import { useCopyTex } from "../../hooks/use-copy-tex";
 import { api } from "../../lib/api";
+import { scheduleIdlePrefetch } from "../../lib/idle-prefetch";
 import { workPanelLayout } from "../../lib/work-panel-resize";
 import { useAppStore } from "../../stores/app-store";
 import { LiveVoiceStatusHost } from "../voice/live/LiveVoiceStatusHost";
@@ -36,18 +37,21 @@ import { UpdateCardsHost } from "../updates/UpdateCardsHost";
 import { CollapsedTitlebarActions, RoutePending } from "./chrome";
 import { useAppShellRuntime } from "./useAppShellRuntime";
 
+const loadScheduledPage = () => import("../../pages/ScheduledPage");
 const ScheduledPage = lazy(() =>
-  import("../../pages/ScheduledPage").then((module) => ({
+  loadScheduledPage().then((module) => ({
     default: module.ScheduledPage,
   })),
 );
+const loadPluginPage = () => import("../plugin-pages/PluginPage");
 const PluginPage = lazy(() =>
-  import("../plugin-pages/PluginPage").then((module) => ({
+  loadPluginPage().then((module) => ({
     default: module.PluginPage,
   })),
 );
+const loadPluginsPage = () => import("../../pages/PluginsPage");
 const PluginsPage = lazy(() =>
-  import("../../pages/PluginsPage").then((module) => ({
+  loadPluginsPage().then((module) => ({
     default: module.PluginsPage,
   })),
 );
@@ -128,6 +132,19 @@ export function AppShell() {
       console.error("Failed to preload the work panel", error);
     });
   }, [page, ready, workPanelOpen]);
+
+  // Warm the remaining lazy route chunks during idle time once the shell
+  // is up, so first navigation does not wait on a chunk load. Sequential
+  // and idle-scheduled: startup and foreground work always win.
+  useEffect(() => {
+    if (!ready) return;
+    return scheduleIdlePrefetch([
+      loadWorkPanel,
+      loadScheduledPage,
+      loadPluginsPage,
+      loadPluginPage,
+    ]);
+  }, [ready]);
 
   const pendingWorkPanelWidth = workPanelLayout({
     containerWidth: shellWidth,

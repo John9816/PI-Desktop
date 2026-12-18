@@ -143,6 +143,17 @@
         <button type="button" class="icon-btn" id="download" disabled title="Download" aria-label="Download">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
         </button>
+        <button type="button" class="icon-btn" id="add-to-chat" disabled title="Add to chat" aria-label="Add to chat">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="annotate" disabled aria-pressed="false" title="Annotate" aria-label="Annotate">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="toggle-theme" disabled aria-pressed="false" title="Toggle light/dark" aria-label="Toggle light/dark">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="font-smaller" disabled title="Smaller text" aria-label="Smaller text" style="font-size:11px">A-</button>
+        <button type="button" class="icon-btn" id="font-larger" disabled title="Larger text" aria-label="Larger text" style="font-size:13px">A+</button>
         <button type="button" class="icon-btn" id="external" disabled title="Open externally" aria-label="Open externally">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5"/><path d="M19 5l-9 9"/><path d="M5 9v10h10"/></svg>
         </button>
@@ -163,6 +174,12 @@
       const present = document.getElementById("present");
       const copyImage = document.getElementById("copy-image");
       const download = document.getElementById("download");
+      const addToChat = document.getElementById("add-to-chat");
+      const annotate = document.getElementById("annotate");
+      const toggleTheme = document.getElementById("toggle-theme");
+      const fontSmaller = document.getElementById("font-smaller");
+      const fontLarger = document.getElementById("font-larger");
+      let lastUrl = "";
       const mute = document.getElementById("mute");
       const form = document.getElementById("form");
       const input = document.getElementById("url");
@@ -185,6 +202,11 @@
           present: "Present",
           copyImage: "Copy as image",
           download: "Download",
+          addToChat: "Add to chat",
+          annotate: "Annotate",
+          toggleTheme: "Toggle light/dark",
+          fontSmaller: "Smaller text",
+          fontLarger: "Larger text",
           mute: "Mute tab",
           unmute: "Unmute tab",
           placeholder: "Search or enter a URL",
@@ -207,6 +229,11 @@
           present: "演示",
           copyImage: "复制为图片",
           download: "下载",
+          addToChat: "加入对话",
+          annotate: "标注",
+          toggleTheme: "明暗切换",
+          fontSmaller: "减小字号",
+          fontLarger: "增大字号",
           mute: "静音此标签页",
           unmute: "取消静音",
           placeholder: "搜索或输入网址",
@@ -246,6 +273,10 @@
         copyImage.setAttribute("aria-label", t("copyImage"));
         download.title = t("download");
         download.setAttribute("aria-label", t("download"));
+        for (const [el, key] of [[addToChat, "addToChat"], [annotate, "annotate"], [toggleTheme, "toggleTheme"], [fontSmaller, "fontSmaller"], [fontLarger, "fontLarger"]]) {
+          el.title = t(key);
+          el.setAttribute("aria-label", t(key));
+        }
         input.placeholder = t("placeholder");
         emptyTitle.textContent = t("emptyTitle");
         emptyBody.textContent = t("emptyBody");
@@ -285,6 +316,16 @@
         present.disabled = !started;
         copyImage.disabled = !started;
         download.disabled = !started;
+        addToChat.disabled = !started;
+        annotate.disabled = !started;
+        toggleTheme.disabled = !started;
+        fontSmaller.disabled = !started;
+        fontLarger.disabled = !started;
+        if ((state?.url ?? "") !== lastUrl) {
+          // Navigation drops the annotate overlay; theme/zoom persist in main.
+          lastUrl = state?.url ?? "";
+          annotate.setAttribute("aria-pressed", "false");
+        }
         muted = state?.audioMuted === true;
         mute.disabled = !state?.sessionId || !state?.tabId || typeof state.audioMuted !== "boolean";
         mute.setAttribute("aria-pressed", String(muted));
@@ -332,6 +373,17 @@
       copyImage.addEventListener("click", () => void bridge.invoke("browser.action", { action: "copyImage", ...navigationContext }));
       download.addEventListener("click", () => void bridge.invoke("browser.action", { action: "download", ...navigationContext }));
       external.addEventListener("click", () => void bridge.invoke("browser.openExternal", navigationContext));
+      addToChat.addEventListener("click", () => void bridge.invoke("browser.action", { action: "addToChat", ...navigationContext }));
+      annotate.addEventListener("click", () => {
+        annotate.setAttribute("aria-pressed", String(annotate.getAttribute("aria-pressed") !== "true"));
+        void bridge.invoke("browser.action", { action: "annotate", ...navigationContext });
+      });
+      toggleTheme.addEventListener("click", () => {
+        toggleTheme.setAttribute("aria-pressed", String(toggleTheme.getAttribute("aria-pressed") !== "true"));
+        void bridge.invoke("browser.action", { action: "toggleTheme", ...navigationContext });
+      });
+      fontSmaller.addEventListener("click", () => void bridge.invoke("browser.action", { action: "fontSmaller", ...navigationContext }));
+      fontLarger.addEventListener("click", () => void bridge.invoke("browser.action", { action: "fontLarger", ...navigationContext }));
       input.addEventListener("focus", () => {
         inputFocused = true;
         input.select();
