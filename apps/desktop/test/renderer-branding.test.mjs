@@ -32,11 +32,11 @@ const [
     read("../src/lib/renderer-language.ts"),
   ]);
 
-test("renderer surfaces the PI-Desktop brand instead of the Codex shell brand", () => {
-  assert.match(english, /shellName:\s*"PI-Desktop"/);
-  assert.match(chinese, /shellName:\s*"PI-Desktop"/);
-  assert.match(english, /placeholder:\s*"Ask PI-Desktop to help with anything"/);
-  assert.match(chinese, /placeholder:\s*"让 PI-Desktop 帮你做任何事"/);
+test("renderer surfaces the duck-pi brand instead of the Codex shell brand", () => {
+  assert.match(english, /shellName:\s*"duck-pi"/);
+  assert.match(chinese, /shellName:\s*"duck-pi"/);
+  assert.match(english, /placeholder:\s*"Ask duck-pi to help with anything"/);
+  assert.match(chinese, /placeholder:\s*"让 duck-pi 帮你做任何事"/);
   assert.doesNotMatch(english, /shellName:\s*"Codex"/);
   assert.doesNotMatch(chinese, /shellName:\s*"Codex"/);
   // Codex remains a supported external import source, not the app identity.

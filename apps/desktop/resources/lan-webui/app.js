@@ -1,4 +1,4 @@
-// PI-Desktop LAN WebUI. Plain DOM only: every value is set with textContent.
+// duck-pi LAN WebUI. Plain DOM only: every value is set with textContent.
 "use strict";
 
 (() => {

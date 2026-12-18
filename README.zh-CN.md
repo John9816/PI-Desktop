@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="docs/public/readme/logo.png" alt="PI-Desktop" width="108" />
+<img src="docs/public/readme/logo.png" alt="duck-pi" width="108" />
 
-# PI-Desktop
+# duck-pi
+
+> **duck-pi** 是 [PI-Desktop](https://github.com/vastsa/PI-Desktop) 的个人 fork：鸭子图标、内置 answer-me-with-HTML 报告、用量页、导航站账号登录。
 
 ### 可拆卸的 AI Agent 桌面工作台
 
@@ -12,17 +14,17 @@
 
 <br />
 
-[![Release](https://img.shields.io/github/v/release/vastsa/PI-Desktop?label=release)](https://github.com/vastsa/PI-Desktop/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/vastsa/PI-Desktop/total?label=downloads)](https://github.com/vastsa/PI-Desktop/releases)
-[![Stars](https://img.shields.io/github/stars/vastsa/PI-Desktop?style=flat\&label=stars)](https://github.com/vastsa/PI-Desktop/stargazers)
-[![CI](https://github.com/vastsa/PI-Desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/vastsa/PI-Desktop/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/vastsa/PI-Desktop)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/John9816/PI-Desktop?label=release)](https://github.com/John9816/PI-Desktop/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/John9816/PI-Desktop/total?label=downloads)](https://github.com/John9816/PI-Desktop/releases)
+[![Stars](https://img.shields.io/github/stars/John9816/PI-Desktop?style=flat\&label=stars)](https://github.com/John9816/PI-Desktop/stargazers)
+[![CI](https://github.com/John9816/PI-Desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/John9816/PI-Desktop/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/John9816/PI-Desktop)](LICENSE)
 [![Reddit](https://img.shields.io/badge/Reddit-r%2FAIUO-FF4500?logo=reddit\&logoColor=white)](https://www.reddit.com/r/AIUO/)
-[![QQ 群：点击加入 PI-Desktop 开发者交流群](https://img.shields.io/badge/QQ-%E5%8A%A0%E5%85%A5%E5%BC%80%E5%8F%91%E8%80%85%E4%BA%A4%E6%B5%81%E7%BE%A4-12B7F5?logo=tencentqq&logoColor=white)](https://qm.qq.com/q/iWP8i0XxIc)
+[![QQ 群：点击加入 duck-pi 开发者交流群](https://img.shields.io/badge/QQ-%E5%8A%A0%E5%85%A5%E5%BC%80%E5%8F%91%E8%80%85%E4%BA%A4%E6%B5%81%E7%BE%A4-12B7F5?logo=tencentqq&logoColor=white)](https://qm.qq.com/q/iWP8i0XxIc)
 
 <br />
 
-**[立即下载](https://github.com/vastsa/PI-Desktop/releases/latest)** ·
+**[立即下载](https://github.com/John9816/PI-Desktop/releases/latest)** ·
 [使用文档](https://pi-docs.aiuo.net/) ·
 [插件开发](docs/plugin-development.md) ·
 [界面预览](docs/guide/screenshots.md) ·
@@ -30,7 +32,7 @@
 
 <br />
 
-<img src="docs/public/readme/home.webp" alt="PI-Desktop" width="94%" />
+<img src="docs/public/readme/home.webp" alt="duck-pi" width="94%" />
 
 <br />
 
@@ -40,11 +42,11 @@
 
 ---
 
-## 为什么是 PI-Desktop？
+## 为什么是 duck-pi？
 
 终端 Agent 擅长执行，IDE Agent 擅长嵌入编辑器。
 
-PI-Desktop 想做得更进一步：
+duck-pi 想做得更进一步：
 
 > **给 AI Agent 一个独立、长期、可扩展的桌面工作空间。**
 
@@ -108,7 +110,7 @@ Subagent 与 Worker Session 可以承担独立任务并行工作。
 
 ## 插件不是附加功能，而是工作台的一部分
 
-PI-Desktop 的 Core 负责提供稳定底座。
+duck-pi 的 Core 负责提供稳定底座。
 
 **真正属于你的工作流，由插件组合出来。**
 
@@ -209,7 +211,7 @@ Session Analytics
 ## 一个底座，组装不同的工作流
 
 ```text
-                         PI-Desktop
+                         duck-pi
                              │
           ┌──────────────────┼──────────────────┐
           │                  │                  │
@@ -225,7 +227,7 @@ Session Analytics
                        Your Workflow
 ```
 
-PI-Desktop 可以只是一个 Coding Agent。
+duck-pi 可以只是一个 Coding Agent。
 
 也可以被组装成：
 
@@ -279,7 +281,7 @@ PI-Desktop 可以只是一个 Coding Agent。
 </tr>
 </table>
 
-高权限操作始终经过 PI-Desktop 的 Permission Layer。
+高权限操作始终经过 duck-pi 的 Permission Layer。
 
 ---
 
@@ -287,7 +289,7 @@ PI-Desktop 可以只是一个 Coding Agent。
 
 复杂任务不应该全部挤在一个 Context 里。
 
-PI-Desktop 提供两层任务拆分能力。
+duck-pi 提供两层任务拆分能力。
 
 ### Subagents
 
@@ -317,7 +319,7 @@ Main Session
     └── Review
 ```
 
-Worker 是完整的 PI-Desktop Session：
+Worker 是完整的 duck-pi Session：
 
 **独立 Context · 独立运行 · 可直接查看 · 可持续接受任务 · 保留完整 Transcript**
 
@@ -353,7 +355,7 @@ Worker 是完整的 PI-Desktop Session：
 
 ## 为持续工作而设计
 
-PI-Desktop 围绕：
+duck-pi 围绕：
 
 <div align="center">
 
@@ -382,7 +384,7 @@ PI-Desktop 围绕：
 
 ## 在手机上继续工作
 
-让 PI-Desktop 保持运行，就能在同一网络下的手机、平板或其他电脑浏览器上继续同一份工作。
+让 duck-pi 保持运行，就能在同一网络下的手机、平板或其他电脑浏览器上继续同一份工作。
 
 * 在 **设置 → 系统 → 局域网 WebUI** 中开启，默认关闭
 * 扫描二维码或输入一次性 6 位配对码完成配对
@@ -394,7 +396,7 @@ PI-Desktop 围绕：
 
 配对后的浏览器遵循桌面端会话的权限模式，桌面设为「全自动」时，浏览器也按相同规则执行。需要审批时，浏览器可对自己发起的任务中的 Bash、Write、Edit 请求选择 **仅本次允许** 或 **拒绝**。可在 **设置 → 系统 → 局域网 WebUI → 设备** 中关闭单台设备的工具审批。Plan / Goal 审批仍在桌面端处理，WebUI 不会切换桌面端当前打开的 Project 或 Session。
 
-> **仅限局域网。** 流量在本地网络以明文 HTTP 传输；PI-Desktop 不会自动打开路由器端口或建立隧道。
+> **仅限局域网。** 流量在本地网络以明文 HTTP 传输；duck-pi 不会自动打开路由器端口或建立隧道。
 
 ---
 
@@ -405,7 +407,7 @@ PI-Desktop 围绕：
 
 <td width="50%">
 
-<img src="docs/public/readme/chat_en.webp" alt="PI-Desktop Session" />
+<img src="docs/public/readme/chat_en.webp" alt="duck-pi Session" />
 
 <p align="center"><sub>长期 Session，而不是一次性对话</sub></p>
 
@@ -413,7 +415,7 @@ PI-Desktop 围绕：
 
 <td width="50%">
 
-<img src="docs/public/readme/model_en.webp" alt="PI-Desktop Model" />
+<img src="docs/public/readme/model_en.webp" alt="duck-pi Model" />
 
 <p align="center"><sub>在 Session 中直接切换模型与推理等级</sub></p>
 
@@ -425,7 +427,7 @@ PI-Desktop 围绕：
 
 <td width="50%">
 
-<img src="docs/public/readme/plugins_en.webp" alt="PI-Desktop Plugins" />
+<img src="docs/public/readme/plugins_en.webp" alt="duck-pi Plugins" />
 
 <p align="center"><sub>插件市场：扩展 Agent，也扩展整个桌面</sub></p>
 
@@ -433,7 +435,7 @@ PI-Desktop 围绕：
 
 <td width="50%">
 
-<img src="docs/public/readme/addmodel_en.webp" alt="PI-Desktop Providers" />
+<img src="docs/public/readme/addmodel_en.webp" alt="duck-pi Providers" />
 
 <p align="center"><sub>连接 Provider、Gateway 或本地模型</sub></p>
 
@@ -452,7 +454,7 @@ PI-Desktop 围绕：
 
 ## 模型可以换，工作流不用换
 
-PI-Desktop 不把 Agent 工作流绑定到某一家模型厂商。
+duck-pi 不把 Agent 工作流绑定到某一家模型厂商。
 
 支持：
 
@@ -481,7 +483,7 @@ Private Task → Local Model
 
 已有工作不需要从零开始。
 
-PI-Desktop 可以导入本地 Session：
+duck-pi 可以导入本地 Session：
 
 **Claude Code · Codex · OpenCode · Pi**
 
@@ -489,7 +491,7 @@ PI-Desktop 可以导入本地 Session：
 
 ## Local-first
 
-PI-Desktop 不要求你把开发环境搬到我们的云端。
+duck-pi 不要求你把开发环境搬到我们的云端。
 
 | 数据                   | 默认行为               |
 | -------------------- | ------------------ |
@@ -498,12 +500,12 @@ PI-Desktop 不要求你把开发环境搬到我们的云端。
 | Settings             | 本地                 |
 | Logs                 | 本地                 |
 | API Credentials      | OS Keychain        |
-| PI-Desktop Telemetry | 无                  |
+| duck-pi Telemetry | 无                  |
 | Model Request        | 直接发送到你配置的 Provider |
 
-**无需 PI-Desktop 账号。**
+**无需 duck-pi 账号。**
 
-**无需经过 PI-Desktop 云端 Relay。**
+**无需经过 duck-pi 云端 Relay。**
 
 使用远程模型时，请求所需 Context 会直接发送给对应 Provider。
 
@@ -542,7 +544,7 @@ Execution
 
 **下载**
 
-安装 PI-Desktop
+安装 duck-pi
 
 </td>
 
@@ -581,7 +583,7 @@ Agent / Plan / Goal
 
 <div align="center">
 
-### [下载 PI-Desktop →](https://github.com/vastsa/PI-Desktop/releases/latest)
+### [下载 duck-pi →](https://github.com/John9816/PI-Desktop/releases/latest)
 
 **macOS · Windows · Linux**
 
@@ -623,7 +625,7 @@ ldd --version
 
 ## Built on Pi
 
-PI-Desktop 构建在 [pi](https://github.com/badlogic/pi-mono) 生态之上。
+duck-pi 构建在 [pi](https://github.com/badlogic/pi-mono) 生态之上。
 
 Agent Runtime 使用：
 
@@ -631,13 +633,13 @@ Agent Runtime 使用：
 * `pi-agent-core`
 * `pi-coding-agent`
 
-> **Pi 提供 Agent Engine，PI-Desktop 在其上构建 Desktop Workspace、Session、权限、插件与 Agent 编排。**
+> **Pi 提供 Agent Engine，duck-pi 在其上构建 Desktop Workspace、Session、权限、插件与 Agent 编排。**
 
 ---
 
 ## 开发者
 
-PI-Desktop 也可以作为开发者构建 Agent 产品的宿主平台。
+duck-pi 也可以作为开发者构建 Agent 产品的宿主平台。
 
 你可以开发：
 
@@ -672,8 +674,8 @@ PI-Desktop 也可以作为开发者构建 Agent 产品的宿主平台。
 #### Start
 
 ```bash
-git clone https://github.com/vastsa/PI-Desktop.git
-cd PI-Desktop
+git clone https://github.com/John9816/PI-Desktop.git
+cd duck-pi
 
 pnpm install
 
@@ -717,8 +719,8 @@ pnpm test
 
 让 Core 保持克制，让生态持续生长。
 
-**[提交 Issue](https://github.com/vastsa/PI-Desktop/issues/new/choose)** ·
-[查看 Issues](https://github.com/vastsa/PI-Desktop/issues) ·
+**[提交 Issue](https://github.com/John9816/PI-Desktop/issues/new/choose)** ·
+[查看 Issues](https://github.com/John9816/PI-Desktop/issues) ·
 [开发插件](docs/plugin-development.md)
 
 ---
@@ -728,7 +730,7 @@ pnpm test
 <div align="center">
 
 <a href="https://trendshift.io/repositories/178787?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-178787">
-<img src="https://trendshift.io/api/badge/repositories/178787" alt="PI-Desktop on Trendshift" width="230" height="51" />
+<img src="https://trendshift.io/api/badge/repositories/178787" alt="duck-pi on Trendshift" width="230" height="51" />
 </a>
 
 </div>
@@ -745,17 +747,17 @@ pnpm test
 
 > **Not by a lone genius, but by a token-powered construction crew.**
 
-PI-Desktop 的开发过程中使用了来自多个 Provider 的模型。
+duck-pi 的开发过程中使用了来自多个 Provider 的模型。
 
 累计模型使用量已超过 **27 Billion Tokens**。
 
-感谢参与构建 PI-Desktop 的每一位贡献者，以及陪我们一起写下这些代码的模型。
+感谢参与构建 duck-pi 的每一位贡献者，以及陪我们一起写下这些代码的模型。
 
 ---
 
 ## License
 
-PI-Desktop 使用 **GNU Lesser General Public License v3.0**。
+duck-pi 使用 **GNU Lesser General Public License v3.0**。
 
 详见 [LICENSE](LICENSE)。
 
@@ -763,9 +765,9 @@ PI-Desktop 使用 **GNU Lesser General Public License v3.0**。
 
 <div align="center">
 
-<img src="docs/public/readme/logo.png" alt="PI-Desktop" width="72" />
+<img src="docs/public/readme/logo.png" alt="duck-pi" width="72" />
 
-## PI-Desktop
+## duck-pi
 
 ### Build your own Agent workspace.
 
@@ -773,7 +775,7 @@ PI-Desktop 使用 **GNU Lesser General Public License v3.0**。
 
 <br />
 
-**[立即下载](https://github.com/vastsa/PI-Desktop/releases/latest)** ·
+**[立即下载](https://github.com/John9816/PI-Desktop/releases/latest)** ·
 [Documentation](https://pi-docs.aiuo.net/) ·
 [Build a Plugin](docs/plugin-development.md)
 
