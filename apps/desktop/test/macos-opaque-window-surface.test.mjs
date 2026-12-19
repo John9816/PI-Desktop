@@ -120,10 +120,10 @@ test("a theme change repaints the macOS native surface instead of skipping it", 
   assert.match(windowIpcSource, /applyMainWindowBackground\(/);
 });
 
-test("the macOS startup splash shares the sidebar glass tint and sheen", () => {
+test("the startup splash is opaque artwork; only the sidebar keeps the macOS glass", () => {
   const macGlassBlock =
     stylesSource.match(
-      /:root\[data-platform="darwin"\] \.startup-splash,\n:root\[data-platform="darwin"\] \.sidebar-surface,\n:root\[data-platform="darwin"\] \.sidebar-rail\s*\{[^}]*\}/,
+      /:root\[data-platform="darwin"\] \.sidebar-surface,\n:root\[data-platform="darwin"\] \.sidebar-rail\s*\{[^}]*\}/,
     )?.[0] ?? "";
   assert.match(macGlassBlock, /background-color:\s*var\(--ds-sidebar-glass-tint\)/);
   assert.match(macGlassBlock, /var\(--ds-sidebar-glass-sheen-top\)/);
@@ -132,10 +132,12 @@ test("the macOS startup splash shares the sidebar glass tint and sheen", () => {
   // Keep splash `position: fixed`; relative is only for the dock surfaces.
   assert.doesNotMatch(macGlassBlock, /position:\s*relative/);
 
-  // Other platforms keep the opaque boot surface; the glass is darwin-only.
+  // The splash is opaque duck-pi artwork on every platform (no glass tint
+  // over it); the background matches the artwork edge colour.
   const baseSplashBlock = stylesSource.match(/\n\.startup-splash\s*\{[^}]*\}/)?.[0] ?? "";
-  assert.match(baseSplashBlock, /background:\s*var\(--ds-bg-primary\)/);
+  assert.match(baseSplashBlock, /background:\s*#012b36/);
   assert.doesNotMatch(baseSplashBlock, /glass/);
+  assert.match(stylesSource, /\.startup-splash-art\s*\{[^}]*object-fit:\s*cover/);
 
   assert.match(
     stylesSource,
@@ -147,10 +149,10 @@ test("the macOS startup splash shares the sidebar glass tint and sheen", () => {
   );
 });
 
-test("only macOS sidebar and splash surfaces receive the translucent glass treatment", () => {
+test("only macOS sidebar surfaces receive the translucent glass treatment", () => {
   const macGlassBlock =
     stylesSource.match(
-      /:root\[data-platform="darwin"\] \.startup-splash,\n:root\[data-platform="darwin"\] \.sidebar-surface,\n:root\[data-platform="darwin"\] \.sidebar-rail\s*\{[^}]*\}/,
+      /:root\[data-platform="darwin"\] \.sidebar-surface,\n:root\[data-platform="darwin"\] \.sidebar-rail\s*\{[^}]*\}/,
     )?.[0] ?? "";
   assert.match(macGlassBlock, /background-color:\s*var\(--ds-sidebar-glass-tint\)/);
   // Sheen, not a flat tint — this is what keeps the material reading as glass.
