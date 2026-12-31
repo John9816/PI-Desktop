@@ -2,9 +2,16 @@
  * duck-pi report library: the pages produced by the bundled
  * `answer-me-with-html` skill, newest first. Opening one reuses the embedded
  * browser tab, which already carries the report toolbar (present, annotate,
- * copy image, download, quote into chat, theme and zoom).
+ * copy image, download, quote into chat, theme and zoom) and live-reloads the
+ * file when the skill patches it mid-conversation.
+ *
+ * The library itself follows along: while this tab is open it re-lists the
+ * pages directory, so `am render`, `am patch` and `--replace` show up without
+ * a manual refresh. The host watches the directory in the main process for
+ * the preview; here a light poll covers the list, which the main process does
+ * not broadcast.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type ReportEntry } from "../../lib/api";
 import { browserPluginTab } from "../../lib/work-panel-tabs";
@@ -12,9 +19,22 @@ import { useAppStore } from "../../stores/app-store";
 import { Button } from "../ui";
 import { IconChevronRight, IconFileText, IconRefresh } from "../icons";
 
+/** Poll only while the library tab is mounted (i.e. it is the active tab). */
+const AUTO_SYNC_MS = 2000;
+
 /** A sandbox renderer has no pathToFileURL; percent-encode each segment. */
 export function toFileUrl(path: string): string {
   return "file://" + path.split("/").map(encodeURIComponent).join("/");
+}
+
+/** Avoid a re-render when a poll found no change in the directory. */
+export function sameReportEntries(a: ReportEntry[], b: ReportEntry[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((entry, index) => {
+    const other = b[index];
+    return entry.name === other.name && entry.path === other.path
+      && entry.size === other.size && entry.mtimeMs === other.mtimeMs;
+  });
 }
 
 function formatTime(mtimeMs: number): string {
@@ -37,25 +57,49 @@ export function ReportsTab() {
   const openWorkPanelTab = useAppStore((s) => s.openWorkPanelTab);
   const [entries, setEntries] = useState<ReportEntry[] | null>(null);
   const [error, setError] = useState(false);
-  const [reload, setReload] = useState(0);
+  const entriesRef = useRef<ReportEntry[] | null>(null);
+  const aliveRef = useRef(true);
 
-  useEffect(() => {
-    let alive = true;
-    setError(false);
-    api.listReports()
+  const refresh = useCallback(() => {
+    void api.listReports()
       .then((result) => {
-        if (alive) setEntries(result.entries);
+        if (!aliveRef.current) return;
+        const next = result.entries;
+        // A poll that found nothing new must not repaint the list.
+        if (!sameReportEntries(entriesRef.current ?? [], next)) {
+          entriesRef.current = next;
+          setEntries(next);
+        }
+        setError(false);
       })
       .catch(() => {
-        if (alive) {
+        if (!aliveRef.current) return;
+        if (entriesRef.current === null) {
+          entriesRef.current = [];
           setEntries([]);
-          setError(true);
         }
+        setError(true);
       });
-    return () => {
-      alive = false;
+  }, []);
+
+  useEffect(() => {
+    aliveRef.current = true;
+    refresh();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "hidden") refresh();
+    }, AUTO_SYNC_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
     };
-  }, [reload]);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      aliveRef.current = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [refresh]);
 
   const openReport = useCallback(
     (entry: ReportEntry) => {
@@ -73,6 +117,7 @@ export function ReportsTab() {
         <div className="reports-heading">
           <h2 className="reports-title">{t("title")}</h2>
           <p className="reports-subtitle">{t("subtitle")}</p>
+          <p className="reports-sync" title={t("syncHint")}>{t("autoSync")}</p>
         </div>
         <Button
           type="button"
@@ -81,7 +126,7 @@ export function ReportsTab() {
           className="reports-refresh"
           aria-label={t("refresh")}
           title={t("refresh")}
-          onClick={() => setReload((value) => value + 1)}
+          onClick={refresh}
         >
           <IconRefresh size={14} aria-hidden />
         </Button>
@@ -90,7 +135,7 @@ export function ReportsTab() {
       {error ? (
         <div className="reports-state" role="alert">
           <p>{t("failed")}</p>
-          <Button type="button" variant="secondary" size="sm" onClick={() => setReload((value) => value + 1)}>
+          <Button type="button" variant="secondary" size="sm" onClick={refresh}>
             {t("retry")}
           </Button>
         </div>

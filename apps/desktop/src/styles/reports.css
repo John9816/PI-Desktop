@@ -40,6 +40,13 @@
   line-height: var(--leading-body);
 }
 
+.reports-sync {
+  margin: 3px 0 0;
+  color: var(--ds-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+
 .reports-refresh {
   flex-shrink: 0;
   width: 28px;
