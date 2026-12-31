@@ -2606,6 +2606,7 @@ sklm: {
       review: "审阅",
       browser: "浏览器",
       file: "文件",
+      reports: "报告",
       plugin: "插件视图",
       subagent: "子智能体",
     },

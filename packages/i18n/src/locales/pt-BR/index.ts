@@ -2580,6 +2580,7 @@ export const ptBR = {
       review: "Revisar",
       browser: "Navegador",
       file: "Arquivos",
+      reports: "Relatórios",
       plugin: "Visualização de plugin",
       subagent: "Subagente",
     },

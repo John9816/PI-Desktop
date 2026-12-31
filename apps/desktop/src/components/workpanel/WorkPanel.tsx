@@ -50,6 +50,7 @@ import {
   IconPlus,
 } from "../icons";
 import { ReviewTab } from "./ReviewTab";
+import { ReportsTab } from "./ReportsTab";
 import { FilesTab } from "./FilesTab";
 import { PluginViewTab } from "./PluginViewTab";
 import { SubagentTranscriptTab } from "./SubagentTranscriptTab";
@@ -68,6 +69,7 @@ import {
 const TAB_ICONS = {
   new: IconPlus,
   review: IconDiff,
+  reports: IconFileText,
   file: IconFileText,
   plugin: IconPlug,
   subagent: IconBot,
@@ -129,18 +131,25 @@ function tabLabel(
   return path.split("/").filter(Boolean).pop() || t("panel.tabs.file");
 }
 
-function workPanelTools(
+export function workPanelTools(
   t: (key: string) => string,
   pluginViews: PluginViewMeta[],
 ): WorkPanelTool[] {
-  // Review is the only host-owned launcher. Files, Browser, and every future
-  // tool are plugin-contributed views, so their list stays data-driven.
+  // Review is the host-owned review surface and reports is the report
+  // library; every other tool (Browser, File Manager, …) is a plugin view,
+  // so their list stays data-driven.
   return [
     {
       id: "review",
       tab: toolWorkPanelTab("review"),
       label: t("panel.tabs.review"),
       icon: IconDiff,
+    },
+    {
+      id: "reports",
+      tab: toolWorkPanelTab("reports"),
+      label: t("panel.tabs.reports"),
+      icon: IconFileText,
     },
     ...pluginViews.map((view) => {
       const Icon = workPanelLauncherIcon(view.icon);
@@ -1105,6 +1114,16 @@ function LocalWorkPanel({
               aria-labelledby={`work-panel-tab-${activeTab.id}`}
             >
               <ReviewTab />
+            </div>
+          )}
+          {activeTab?.kind === "reports" && (
+            <div
+              id={`work-panel-surface-${activeTab.id}`}
+              className="work-panel-tabpane"
+              role="tabpanel"
+              aria-labelledby={`work-panel-tab-${activeTab.id}`}
+            >
+              <ReportsTab />
             </div>
           )}
           {activeTab?.kind === "file" && (

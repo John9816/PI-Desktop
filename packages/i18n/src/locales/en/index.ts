@@ -2638,6 +2638,7 @@ sklm: {
       review: "Review",
       browser: "Browser",
       file: "Files",
+      reports: "Reports",
       plugin: "Plugin view",
       subagent: "Subagent",
     },

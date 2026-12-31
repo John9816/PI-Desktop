@@ -7,6 +7,7 @@ import { en } from "@pi-desktop/i18n/locales/en";
 import { remoteEn, remoteZh } from "./locales/remote";
 import { lanEn, lanZh } from "./locales/lan";
 import { authEn, authZh } from "./locales/auth";
+import { reportsEn, reportsZh } from "./locales/reports";
 import { MAC_TRAFFIC_LIGHT_EDGE_DIP } from "@pi-desktop/shared";
 import App from "./App";
 import { ErrorBoundary, RoutePending } from "./features/app/chrome";
@@ -80,12 +81,13 @@ async function startRenderer(): Promise<void> {
         remote: remoteEn,
         lan: lanEn,
         auth: authEn,
+        reports: reportsEn,
         translation: flattenCatalog(
           en as unknown as Record<string, unknown>,
         ),
       },
-      "zh-CN": { remote: remoteZh, lan: lanZh, auth: authZh },
-      "zh-TW": { remote: remoteZh, lan: lanZh, auth: authZh },
+      "zh-CN": { remote: remoteZh, lan: lanZh, auth: authZh, reports: reportsZh },
+      "zh-TW": { remote: remoteZh, lan: lanZh, auth: authZh, reports: reportsZh },
     },
     interpolation: { escapeValue: false },
   });

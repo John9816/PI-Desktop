@@ -2628,6 +2628,7 @@ sklm: {
       review: "검토",
       browser: "브라우저",
       file: "파일",
+      reports: "보고서",
       plugin: "플러그인 화면",
       subagent: "서브에이전트",
     },

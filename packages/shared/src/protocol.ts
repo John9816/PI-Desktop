@@ -512,6 +512,7 @@ export const IPC = {
     browserGetState: "pi-desktop/browser/getState",
     browserGetPages: "pi-desktop/browser/getPages",
     fsList: "pi-desktop/fs/list",
+    reportsList: "pi-desktop/reports/list",
     fsRead: "pi-desktop/fs/read",
     fsReadImageDataUrl: "pi-desktop/fs/readImageDataUrl",
     statsGetTokenUsageHistory: "pi-desktop/stats/getTokenUsageHistory",

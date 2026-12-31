@@ -2615,6 +2615,7 @@ sklm: {
       "review": "Réviser",
       "browser": "Navigateur",
       "file": "Fichiers",
+      "reports": "Rapports",
       "plugin": "Vue du plugin",
       "subagent": "Sous-agent"
     },

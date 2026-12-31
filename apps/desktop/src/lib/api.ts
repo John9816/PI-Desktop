@@ -3,6 +3,13 @@ type ClipboardDirectoryPaste = {
   items: Array<{ kind: "directory"; path: string; name: string } | { kind: "file"; name: string }>;
   token: string | null;
 };
+/** One page in `~/.answer-me-with-html/pages`, newest first. */
+export type ReportEntry = {
+  name: string;
+  path: string;
+  size: number;
+  mtimeMs: number;
+};
 import { parseSuggestionMessage } from "./composer-suggestion-message";
 import { createPluginViewApi } from "./plugin-view-api";
 import { projectPlanHistory } from "./plan-history";
@@ -1799,6 +1806,8 @@ export const api = {
     invoke<BrowserState[]>(IPC.invoke.browserGetPages, { sessionId }),
   fsList: (path?: string, sessionId?: string) =>
     invoke<{ entries: FsEntry[] }>(IPC.invoke.fsList, { path: path ?? "", ...(sessionId ? { sessionId } : {}) }),
+  /** duck-pi report library: pages written by the bundled answer-me-with-html skill. */
+  listReports: () => invoke<{ entries: ReportEntry[] }>(IPC.invoke.reportsList),
   fsRead: (path: string, mimeType?: string, sessionId?: string) =>
     invoke<FsReadResult>(IPC.invoke.fsRead, {
       path,

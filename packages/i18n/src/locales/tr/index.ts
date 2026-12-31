@@ -2623,6 +2623,7 @@ sklm: {
       review: "İnceleme",
       browser: "Tarayıcı",
       file: "Dosyalar",
+      reports: "Raporlar",
       plugin: "Eklenti görünümü",
       subagent: "Alt ajan",
     },
