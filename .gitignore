@@ -15,6 +15,7 @@ target/
 apps/desktop/out/
 apps/desktop/dist-electron/
 apps/desktop/release/
+dist-hot-update/
 packages/*/dist/
 packages/*/dist-bundle/
 apps/*/dist-bundle/

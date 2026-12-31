@@ -11,7 +11,12 @@ export const authEn = {
   account: "duck-pi account",
   dialogTitle: "duck-pi account",
   dialogDescription:
-    "Sign in with your navigation-site account. Signing in is optional — everything local keeps working without it.",
+    "Sign in with your duck-pi account. A session is required to use the workspace.",
+  gateTitle: "Sign in to duck-pi",
+  gateDescription:
+    "A duck-pi account is required to enter the workspace. Sign in, or switch to Create account if you do not have one yet.",
+  gateServerToggle: "Account server settings",
+  gateRestoring: "Restoring your session…",
   identifier: "Username or email",
   identifierPlaceholder: "Username or email",
   username: "Username",
@@ -74,7 +79,12 @@ export const authZh = {
   account: "duck-pi 账号",
   dialogTitle: "duck-pi 账号",
   dialogDescription:
-    "用导航站账号登录。登录是可选的，不登录本地功能也照常使用。",
+    "使用 duck-pi 账号登录。进入工作台需要登录。",
+  gateTitle: "登录 duck-pi",
+  gateDescription:
+    "进入工作台需要登录 duck-pi 账号；还没有账号，请切换到「注册」创建一个。",
+  gateServerToggle: "账号服务器设置",
+  gateRestoring: "正在恢复登录状态…",
   identifier: "用户名或邮箱",
   identifierPlaceholder: "用户名或邮箱",
   username: "用户名",

@@ -255,5 +255,115 @@ button.auth-account-main:hover {
 }
 
 .auth-dialog-reset-title {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
+}
+
+/* ---------------------------------------------------------------------------
+   Sign-in gate (AuthGate): the only surface mounted while signed out. It
+   fills the window, so it brings its own drag band and card; no scrim, no
+   close affordance. The dialog form is embedded as `.auth-gate-form`.
+   --------------------------------------------------------------------------- */
+
+.auth-gate {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  background: var(--ds-bg-primary);
+  padding: 56px 24px 40px;
+  color: var(--ds-text-primary);
+}
+
+.auth-gate-boot {
+  padding: 0;
+}
+
+.auth-gate-drag {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 46px;
+  -webkit-app-region: drag;
+}
+
+.auth-gate-boot-label {
+  color: var(--ds-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+.auth-gate-card {
+  width: min(100%, 420px);
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--radius-lg-plus);
+  background: var(--ds-bg-elevated-opaque);
+  box-shadow: var(--ds-shadow-dialog);
+  padding: 28px 24px 24px;
+  -webkit-app-region: no-drag;
+}
+
+.auth-gate-brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.auth-gate-logo {
+  width: 56px;
+  height: 56px;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.auth-gate-title {
+  margin: 0;
+  color: var(--ds-text-primary);
+  font-size: var(--text-lg-plus);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--leading-heading);
+  text-align: center;
+}
+
+.auth-gate-description {
+  margin: 6px 0 18px;
+  color: var(--ds-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  text-align: center;
+}
+
+.auth-gate-expired {
+  margin: 0 0 14px;
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--ds-error) 12%, transparent);
+  padding: 8px 10px;
+  color: var(--ds-error);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+/* The gate has no cancel: the primary action takes the whole row. */
+.auth-gate-form .auth-dialog-actions .btn {
+  flex: 1 1 auto;
+}
+
+.auth-gate-advanced {
+  border-top: 1px solid var(--ds-border-subtle);
+  padding-top: 10px;
+}
+
+.auth-gate-advanced-summary {
+  cursor: pointer;
+  color: var(--ds-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  user-select: none;
+}
+
+.auth-gate-advanced[open] .auth-gate-advanced-summary {
+  margin-bottom: 12px;
 }

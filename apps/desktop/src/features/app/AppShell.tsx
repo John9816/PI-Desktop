@@ -123,8 +123,8 @@ export function AppShell() {
   const [toastAnchor, setToastAnchor] = useState<HTMLElement | null>(null);
   useCopyTex();
 
-  // Restore the duck-pi account session in the background; sign-in is
-  // optional and must never hold up the shell.
+  // AuthGate has already restored the session before the shell mounts; this
+  // call is a no-op safety net (restoreAuthSession runs at most once).
   useEffect(() => {
     restoreAuthSession();
   }, []);

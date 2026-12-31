@@ -4,10 +4,11 @@
  * the session, the configured server, and whether the sign-in dialog is up.
  * Sidebar, banner, and dialog all read it; none of them owns a copy.
  *
- * Sign-in is optional and never blocks the app: startup restores a saved
- * session in the background, verifies or refreshes it, and only drops it
- * when the server positively refuses it. A network failure keeps the
- * session — being offline is not being signed out.
+ * Sign-in is mandatory: AuthGate renders the sign-in screen instead of the
+ * shell until a session is active. Startup restores a saved session
+ * immediately, verifies or refreshes it in the background, and only drops it
+ * when the server positively refuses it — a network failure keeps the
+ * session, because being offline is not being signed out.
  */
 import { useSyncExternalStore } from "react";
 import {
@@ -147,9 +148,10 @@ async function refreshSession(): Promise<boolean> {
 }
 
 /**
- * Startup restore, called once from the shell. Never blocks first paint:
- * the saved session is adopted immediately, then verified (`/api/user/me`)
- * or refreshed in the background.
+ * Startup restore, called once from AuthGate before the shell mounts (the
+ * shell's own call is a no-op fallback). The saved session is adopted
+ * synchronously so a returning user skips the gate, then verified
+ * (`/api/user/me`) or refreshed in the background.
  */
 export function restoreAuthSession(): void {
   if (restoreStarted) return;

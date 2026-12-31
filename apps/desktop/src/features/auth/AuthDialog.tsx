@@ -64,9 +64,19 @@ export function AuthDialog() {
   return dialogOpen ? <AuthDialogBody /> : null;
 }
 
-function AuthDialogBody() {
+/**
+ * The same form embedded in the full-window sign-in gate (AuthGate). No
+ * overlay, no close button, no cancel: the only way past the gate is a
+ * successful sign-in or registration.
+ */
+export function AuthGateForm() {
+  return <AuthDialogBody variant="gate" />;
+}
+
+function AuthDialogBody({ variant = "dialog" }: { variant?: "dialog" | "gate" }) {
   const { t } = useTranslation("auth");
   const { dialogMode, baseUrl } = useAuthState();
+  const isGate = variant === "gate";
   const showToast = useAppStore((s) => s.showToast);
   useBlockingOverlay();
 
@@ -91,6 +101,8 @@ function AuthDialogBody() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      // The gate has no way out: only the dialog dismisses on Escape.
+      if (isGate) return;
       if (event.key === "Escape" && !busyRef.current) {
         event.preventDefault();
         closeAuthDialog();
@@ -98,7 +110,7 @@ function AuthDialogBody() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [isGate]);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -200,12 +212,16 @@ function AuthDialogBody() {
               baseUrl: serverValue,
             });
       if (result.ok) {
-        showToast(
-          t(dialogMode === "login" ? "welcomeBack" : "accountCreated", {
-            username: result.data.username,
-          }),
-          { variant: "success" },
-        );
+        // The gate hands straight over to the shell, which owns the toast
+        // host; a toast queued before it mounts would be lost anyway.
+        if (!isGate) {
+          showToast(
+            t(dialogMode === "login" ? "welcomeBack" : "accountCreated", {
+              username: result.data.username,
+            }),
+            { variant: "success" },
+          );
+        }
         closeAuthDialog();
       } else {
         setError(describeFailure(result));
@@ -218,76 +234,54 @@ function AuthDialogBody() {
     }
   };
 
-  const dialog = (
-    <OverlayBackdrop
-      className="overlay auth-dialog-overlay"
-      role="presentation"
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !busyRef.current) {
-          closeAuthDialog();
-        }
-      }}
-    >
-      <div
-        className="dialog auth-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="auth-dialog-title"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="auth-dialog-head">
-          <div className="auth-dialog-heading">
-            <h2 id="auth-dialog-title" className="auth-dialog-title">
-              <IconUser size={16} aria-hidden />
-              {t("dialogTitle")}
-            </h2>
-            <p className="auth-dialog-description">{t("dialogDescription")}</p>
-          </div>
-          <TooltipButton
-            type="button"
-            className="auth-dialog-close"
-            tooltip={t("close")}
-            ariaLabel={t("close")}
-            disabled={busy}
-            onClick={closeAuthDialog}
-          >
-            <IconClose size={16} />
-          </TooltipButton>
-        </div>
+  const serverField = (
+    <Field label={t("server")} hint={t("serverHint")}>
+      <Input
+        value={server}
+        onChange={(event) => setServer(event.target.value)}
+        placeholder="https://api.751152.xyz"
+        autoComplete="url"
+        inputMode="url"
+        disabled={busy}
+      />
+    </Field>
+  );
 
-        {dialogMode === "reset" ? (
-          <div className="auth-dialog-reset-head">
-            <span className="auth-dialog-reset-title">{t("forgotPassword")}</span>
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={busy}
-              onClick={() => {
-                setAuthDialogMode("login");
-                setError(null);
-              }}
-            >
-              {t("backToSignIn")}
-            </Button>
-          </div>
-        ) : (
-        <SegmentedControl
-          className="auth-dialog-modes"
-          label={t("account")}
-          value={dialogMode}
-          onChange={(mode) => {
-            setAuthDialogMode(mode);
+  const modesBlock =
+    dialogMode === "reset" ? (
+      <div className="auth-dialog-reset-head">
+        <span className="auth-dialog-reset-title">{t("forgotPassword")}</span>
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={busy}
+          onClick={() => {
+            setAuthDialogMode("login");
             setError(null);
           }}
-          options={[
-            { value: "login", label: t("signIn") },
-            { value: "register", label: t("signUp") },
-          ]}
-        />
-        )}
+        >
+          {t("backToSignIn")}
+        </Button>
+      </div>
+    ) : (
+      <SegmentedControl
+        className="auth-dialog-modes"
+        label={t("account")}
+        value={dialogMode}
+        onChange={(mode) => {
+          setAuthDialogMode(mode);
+          setError(null);
+        }}
+        options={[
+          { value: "login", label: t("signIn") },
+          { value: "register", label: t("signUp") },
+        ]}
+      />
+    );
 
-        <form className="auth-dialog-form" onSubmit={(event) => void onSubmit(event)}>
-          {dialogMode === "reset" ? (
+  const formBlock = (
+    <form className="auth-dialog-form" onSubmit={(event) => void onSubmit(event)}>
+      {dialogMode === "reset" ? (
             <>
               <Field label={t("email")} hint={t("resetEmailHint")}>
                 <Input
@@ -431,16 +425,16 @@ function AuthDialogBody() {
             </div>
           ) : null}
 
-          <Field label={t("server")} hint={t("serverHint")}>
-            <Input
-              value={server}
-              onChange={(event) => setServer(event.target.value)}
-              placeholder="https://api.751152.xyz"
-              autoComplete="url"
-              inputMode="url"
-              disabled={busy}
-            />
-          </Field>
+          {isGate ? (
+            <details className="auth-gate-advanced">
+              <summary className="auth-gate-advanced-summary">
+                {t("gateServerToggle")}
+              </summary>
+              {serverField}
+            </details>
+          ) : (
+            serverField
+          )}
 
           {error ? (
             <p className="auth-dialog-error" role="alert">
@@ -449,14 +443,16 @@ function AuthDialogBody() {
           ) : null}
 
           <div className="auth-dialog-actions">
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={busy}
-              onClick={closeAuthDialog}
-            >
-              {t("cancel")}
-            </Button>
+            {isGate ? null : (
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={busy}
+                onClick={closeAuthDialog}
+              >
+                {t("cancel")}
+              </Button>
+            )}
             <Button type="submit" variant="primary" disabled={busy}>
               {busy
                 ? t(
@@ -475,7 +471,57 @@ function AuthDialogBody() {
                   )}
             </Button>
           </div>
-        </form>
+    </form>
+  );
+
+  if (isGate) {
+    return (
+      <div className="auth-gate-form">
+        {modesBlock}
+        {formBlock}
+      </div>
+    );
+  }
+
+  const dialog = (
+    <OverlayBackdrop
+      className="overlay auth-dialog-overlay"
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !busyRef.current) {
+          closeAuthDialog();
+        }
+      }}
+    >
+      <div
+        className="dialog auth-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-dialog-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="auth-dialog-head">
+          <div className="auth-dialog-heading">
+            <h2 id="auth-dialog-title" className="auth-dialog-title">
+              <IconUser size={16} aria-hidden />
+              {t("dialogTitle")}
+            </h2>
+            <p className="auth-dialog-description">{t("dialogDescription")}</p>
+          </div>
+          <TooltipButton
+            type="button"
+            className="auth-dialog-close"
+            tooltip={t("close")}
+            ariaLabel={t("close")}
+            disabled={busy}
+            onClick={closeAuthDialog}
+          >
+            <IconClose size={16} />
+          </TooltipButton>
+        </div>
+
+        {modesBlock}
+        {formBlock}
       </div>
     </OverlayBackdrop>
   );

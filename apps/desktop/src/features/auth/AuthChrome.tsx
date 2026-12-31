@@ -1,9 +1,9 @@
 /**
- * The account surface outside the dialog: a dismissible sign-in prompt in
- * the main pane while signed out, and the sidebar account row that is the
- * permanent entry point — sign in when signed out, who you are plus sign
- * out when signed in. Neither blocks anything; the app is fully usable
- * without an account.
+ * The account surface inside the shell: the sidebar account row (who you
+ * are + sign out when signed in; the permanent entry point to the dialog),
+ * plus the signed-out prompt banner. Since AuthGate holds signed-out users
+ * outside the shell, the banner is only a fallback for a session that is
+ * dropped while the shell is still mounted.
  */
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";

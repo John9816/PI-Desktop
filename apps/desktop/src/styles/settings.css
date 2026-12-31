@@ -40,6 +40,15 @@
   z-index: 2;
 }
 
+/* Frameless Windows/Linux draw their own window controls in the top-right
+   46px band; keep the close button out from under them (macOS keeps the
+   native traffic lights on the left, so the top-right corner is free). */
+:root[data-platform="win32"] .settings-dialog-close,
+:root[data-platform="linux"] .settings-dialog-close {
+  top: calc(var(--ds-toolbar-height) + 8px);
+  right: 16px;
+}
+
 :root[data-plugin-theme^="plugin:io.github.akshayxkill.nexus-scenic-themes:"] .settings-shell-full .settings-nav.sidebar-surface {
   background: color-mix(in oklab, var(--ds-bg-sidebar) 72%, transparent);
 }
@@ -129,13 +138,18 @@
   overflow: hidden;
 }
 
-/* The rail's top band keeps only the search pill. */
+/* The rail's top band keeps only the search pill. It also owns the window's
+   top-left corner: on macOS the native traffic lights sit there, and the
+   fullscreen dialog fills the whole window, so the band reserves the same
+   46px titlebar strip every other fullscreen surface keeps (.plugins-sheet,
+   .page-frame). Without it the search pill lands right under the
+   close/minimise/zoom cluster. */
 .settings-nav-top {
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 12px 6px;
+  padding: calc(var(--ds-toolbar-height) + 14px) 12px 6px;
 }
 
 .settings-search-wrap {
@@ -265,7 +279,9 @@
   min-width: 0;
   flex: 1;
   overflow: auto;
-  padding: 28px 48px 48px 40px;
+  /* Same 46px window band as the rail: the fullscreen surface starts below
+     the titlebar strip, then keeps its own 8px air above the page header. */
+  padding: calc(var(--ds-toolbar-height) + 8px) 48px 48px 40px;
   background: var(--ds-bg-primary);
 }
 
@@ -4373,7 +4389,7 @@
   }
 
   .settings-dialog .settings-content {
-    padding: 24px 20px 32px;
+    padding: calc(var(--ds-toolbar-height) + 12px) 20px 32px;
   }
 }
 
