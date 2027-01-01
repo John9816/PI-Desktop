@@ -36,10 +36,15 @@ export async function generateImageBatch(options: {
   downloadOptions?: ImageDownloadOptions;
   loadImages?: (paths: string[]) => Promise<ImageEditInput[]>;
   onOperation?: (metadata: ImageOperationMetadata) => void;
+  /** Per-image deadline; the caller's validated setting, or the 180s default. */
+  timeoutMs?: number;
 }): Promise<GeneratedImageResult[]> {
   const prompts = imageGenerationItems(options.input);
   const binding = options.binding ?? (options.endpoint && createImageBinding(options.endpoint, options.downloadOptions));
   if (!binding) throw imageError("IMAGE_MODEL_UNAVAILABLE");
+  const timeoutMs = Number.isFinite(options.timeoutMs) && (options.timeoutMs as number) > 0
+    ? Math.floor(options.timeoutMs as number)
+    : IMAGE_GENERATION_TIMEOUT_MS;
   const results: GeneratedImageResult[][] = Array.from({ length: prompts.length }, () => []);
   let next = 0;
   let authFailed = false;
@@ -53,7 +58,7 @@ export async function generateImageBatch(options: {
       }
       const controller = new AbortController();
       const signal = AbortSignal.any([options.signal, controller.signal]);
-      const timer = setTimeout(() => controller.abort(), IMAGE_GENERATION_TIMEOUT_MS);
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       let transportError: string | undefined;
       try {
         const item = prompts[index];
@@ -66,7 +71,7 @@ export async function generateImageBatch(options: {
             type: "image" as const, data: Buffer.from(image.bytes).toString("base64"), mimeType: image.mimeType,
           }))],
         }, {
-          signal, maxRetries: 0, timeoutMs: IMAGE_GENERATION_TIMEOUT_MS,
+          signal, maxRetries: 0, timeoutMs,
           // Host request policy, not a competing implementation of the native wire protocol.
           fetch: async (url, init) => {
             try {

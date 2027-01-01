@@ -5,7 +5,12 @@ function sameImageModelId(left: string, right: string): boolean {
 }
 
 /** A single host-owned binding, independent of the default conversation model. */
-export type ImageGenerationBinding = { providerId: string; modelId: string };
+export type ImageGenerationBinding = {
+  providerId: string;
+  modelId: string;
+  /** Per-image deadline override; absent uses IMAGE_GENERATION_TIMEOUT_MS. */
+  timeoutMs?: number;
+};
 export type ImageGenerationBindings =
   | ImageGenerationBinding
   | readonly ImageGenerationBinding[];
@@ -89,7 +94,23 @@ export function isImageOnlyChatModel(
 }
 export const MAX_GENERATED_IMAGES = 10;
 export const IMAGE_GENERATION_TIMEOUT_MS = 180_000;
-export const IMAGE_BATCH_TIMEOUT_MS = 950_000;
+/** Bounds for the per-image override `imageGeneration.timeoutMs`. */
+export const IMAGE_GENERATION_TIMEOUT_MIN_MS = 30_000;
+export const IMAGE_GENERATION_TIMEOUT_MAX_MS = 900_000;
+/** `generateImageBatch` drains its queue with two workers. */
+export const IMAGE_BATCH_CONCURRENCY = 2;
+
+/**
+ * Worst-case wall clock for a full batch at one per-image deadline: the queue
+ * runs two at a time, so a full batch of ten is at most five turns, plus slack
+ * for decoding, writing and the authorization hop. 180s keeps the historical
+ * 950s; a longer configured deadline widens the batch in step.
+ */
+export function imageBatchTimeoutMs(timeoutMs = IMAGE_GENERATION_TIMEOUT_MS): number {
+  return Math.ceil(MAX_GENERATED_IMAGES / IMAGE_BATCH_CONCURRENCY) * timeoutMs + 50_000;
+}
+
+export const IMAGE_BATCH_TIMEOUT_MS = imageBatchTimeoutMs();
 export type ImageGenerationItem = { prompt: string; count?: number; images?: string[] };
 export type ImageGenerationInput = { items: ImageGenerationItem[] };
 export type GeneratedImageResult = {
@@ -115,7 +136,24 @@ export function parseImageGenerationBinding(value: unknown): ImageGenerationBind
       invalid(`imageGeneration.${name} is invalid`);
     return raw.trim();
   };
-  return { providerId: field("providerId", 128), modelId: field("modelId", 256) };
+  const binding: ImageGenerationBinding = {
+    providerId: field("providerId", 128),
+    modelId: field("modelId", 256),
+  };
+  const timeoutMs = record.timeoutMs;
+  if (timeoutMs !== undefined) {
+    if (
+      typeof timeoutMs !== "number" ||
+      !Number.isInteger(timeoutMs) ||
+      timeoutMs < IMAGE_GENERATION_TIMEOUT_MIN_MS ||
+      timeoutMs > IMAGE_GENERATION_TIMEOUT_MAX_MS
+    )
+      invalid(
+        `imageGeneration.timeoutMs must be an integer from ${IMAGE_GENERATION_TIMEOUT_MIN_MS} to ${IMAGE_GENERATION_TIMEOUT_MAX_MS}`,
+      );
+    binding.timeoutMs = timeoutMs;
+  }
+  return binding;
 }
 
 export const MAX_IMAGE_GENERATION_MODELS = 128;

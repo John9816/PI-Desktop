@@ -319,7 +319,17 @@ export function ModelConfigPage() {
         showToast(t("settings.imageModelSaveFailed"), { variant: "error" });
         return;
       }
-      const nextSettings = { ...current, imageGeneration: binding };
+      // Re-selecting the same binding keeps its per-image timeout override;
+      // the picker row only carries providerId and modelId.
+      const previous = current.imageGeneration;
+      const timeoutMs = previous?.providerId === binding.providerId &&
+          previous?.modelId === binding.modelId
+        ? previous.timeoutMs
+        : undefined;
+      const nextSettings = {
+        ...current,
+        imageGeneration: timeoutMs !== undefined ? { ...binding, timeoutMs } : binding,
+      };
       await api.setSettings(nextSettings);
       useAppStore.setState({ settings: nextSettings });
       showToast(t("settings.imageModelSelected"), { variant: "success" });

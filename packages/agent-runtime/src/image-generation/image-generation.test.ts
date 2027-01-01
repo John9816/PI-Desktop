@@ -167,6 +167,38 @@ describe("image generation", () => {
       vi.useRealTimers();
     }
   });
+  it("honors a configured per-image timeout instead of the 180s default", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchImpl = vi.fn<typeof fetch>().mockImplementation(
+        async (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(new Error("timeout")), {
+              once: true,
+            });
+          }),
+      );
+      const batch = generateImageBatch({
+        input: { items: [{ prompt: "a" }] },
+        endpoint,
+        signal: new AbortController().signal,
+        save,
+        fetchImpl,
+        timeoutMs: 45_000,
+      });
+      let settled = false;
+      void batch.then(() => {
+        settled = true;
+      });
+      await vi.advanceTimersByTimeAsync(44_999);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect((await batch)[0].errorCode).toBe("IMAGE_TIMEOUT");
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("allows private and loopback image addresses but refuses metadata and unnamed classes", async () => {
     for (const address of [
       "127.0.0.1",

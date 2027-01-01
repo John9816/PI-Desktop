@@ -97,8 +97,13 @@ Editing retains binary multipart uploads (`image` for one reference, `image[]`
 for multiple), with the transport generating the Content-Type boundary.
 
 Each batch snapshots the binding and provider before dispatch, uses two workers,
-and returns results in input order. Each output has a 180-second request budget.
-Requests are never automatically retried. Authentication failure stops queued
+and returns results in input order. Each output has a request budget of 180
+seconds by default, overridable per binding through
+`imageGeneration.timeoutMs` (an integer from 30,000 to 900,000 milliseconds).
+The batch guard widens with the configured per-image budget: at two workers a
+full batch of ten is at most five turns, plus 50 seconds of slack (950 seconds
+at the default, 4,550 seconds at the maximum). Requests are never automatically
+retried. Authentication failure stops queued
 work. Cancellation stops queued work and aborts active HTTP; it cannot promise the
 upstream provider stopped processing or billing. Completed output files survive.
 

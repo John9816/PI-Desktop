@@ -1,6 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { COMPUTER_CALL_TIMEOUT_MS, DEFAULT_RPC_TIMEOUT_MS, IMAGE_BATCH_TIMEOUT_MS, imageGenerationPrompts, readNdjsonLines, rpcTimeoutMs, rpcErrorFromWire, rpcErrorToWire } from "@pi-desktop/shared";
+import { COMPUTER_CALL_TIMEOUT_MS, DEFAULT_RPC_TIMEOUT_MS, IMAGE_GENERATION_TIMEOUT_MAX_MS, imageBatchTimeoutMs, imageGenerationPrompts, readNdjsonLines, rpcTimeoutMs, rpcErrorFromWire, rpcErrorToWire } from "@pi-desktop/shared";
 import type { ProcessExitHandler, StderrHandler } from "./host-process.js";
 
 // stderr lines kept per sidecar so an unexpected exit can be reported with the
@@ -298,8 +298,12 @@ export class AgentSidecar {
     // handler runs. Running first and asking later would let a local tool
     // bypass the permission broker, which is the whole point of the gate.
     const hostAuthorised = imageGeneration || computerUse;
+    // The per-image deadline is configurable (up to IMAGE_GENERATION_TIMEOUT_MAX_MS)
+    // and the sidecar cannot read settings from here; size the outer guard for
+    // the largest legal configuration so it never aborts a batch that is still
+    // inside its own deadline. The inner per-image timer is what normally fires.
     const budget = imageGeneration
-      ? IMAGE_BATCH_TIMEOUT_MS + 130_000
+      ? imageBatchTimeoutMs(IMAGE_GENERATION_TIMEOUT_MAX_MS) + 130_000
       : computerUse
         ? COMPUTER_CALL_TIMEOUT_MS + 30_000
         : DEFAULT_RPC_TIMEOUT_MS;

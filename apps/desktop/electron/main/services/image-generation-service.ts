@@ -108,6 +108,7 @@ export function createImageGenerationTool(options: {
     const results = await generateImageBatch({
       input: args,
       binding: imageBinding,
+      timeoutMs: binding.timeoutMs,
       onOperation: operation => { operations.push(operation); },
       signal,
       fetchImpl: options.fetchImpl,
