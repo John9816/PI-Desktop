@@ -34,6 +34,7 @@ import {
 } from "./image-generation-default";
 import { copyProviderConfiguration, type ProviderCopyDraft } from "./provider-copy";
 import { ImageGenerationModelRow } from "./ImageGenerationModelRow";
+import { ImageGenerationTimeoutRow } from "./ImageGenerationTimeoutRow";
 import { OAuthLoginDialog } from "./OAuthLoginDialog";
 import { ProviderSetupDialog } from "./ProviderSetupDialog";
 import { ServiceList } from "./ServiceList";
@@ -126,6 +127,7 @@ export function ModelConfigPage() {
   const rowBusy = useRowBusy();
   const testingRows = useRowBusy();
   const [changingImageModel, setChangingImageModel] = useState(false);
+  const [changingImageTimeout, setChangingImageTimeout] = useState(false);
   const [refreshingCatalog, setRefreshingCatalog] = useState(false);
   const [catalogBrowseOpen, setCatalogBrowseOpen] = useState(false);
   const [catalogStatus, setCatalogStatus] = useState<CatalogStatus | null>(null);
@@ -339,6 +341,30 @@ export function ModelConfigPage() {
       });
     } finally {
       setChangingImageModel(false);
+    }
+  };
+
+  const setImageGenerationTimeout = async (timeoutMs: number | undefined) => {
+    setChangingImageTimeout(true);
+    try {
+      const current = await api.getSettings();
+      const binding = current.imageGeneration;
+      if (!binding) return;
+      const nextBinding: ImageGenerationBinding = {
+        providerId: binding.providerId,
+        modelId: binding.modelId,
+        ...(timeoutMs !== undefined ? { timeoutMs } : {}),
+      };
+      const nextSettings = { ...current, imageGeneration: nextBinding };
+      await api.setSettings(nextSettings);
+      useAppStore.setState({ settings: nextSettings });
+      showToast(t("settings.imageModelTimeoutSaved"), { variant: "success" });
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : String(error), {
+        variant: "error",
+      });
+    } finally {
+      setChangingImageTimeout(false);
     }
   };
 
@@ -621,6 +647,13 @@ export function ModelConfigPage() {
             providers={providers}
             busy={changingImageModel}
             onChange={setImageGenerationDefault}
+          />
+          <ImageGenerationTimeoutRow
+            settings={settings}
+            busy={changingImageTimeout}
+            onCommit={setImageGenerationTimeout}
+            onInvalid={() =>
+              showToast(t("settings.imageModelTimeoutInvalid"), { variant: "error" })}
           />
         </div>
       </section>

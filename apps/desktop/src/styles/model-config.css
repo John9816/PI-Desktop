@@ -2056,3 +2056,23 @@
 @media (prefers-reduced-motion: reduce) {
   .model-provider-row { transition: none; }
 }
+
+/* Per-image generation timeout: seconds in a compact numeric field. */
+.model-image-timeout-control {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.model-image-timeout-input {
+  width: 84px;
+  padding: 4px 8px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.model-image-timeout-unit {
+  color: var(--ds-text-secondary);
+  font-size: var(--text-sm);
+}
