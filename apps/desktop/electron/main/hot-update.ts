@@ -50,7 +50,13 @@ export function hotUpdateEnabled(): boolean {
   return app.isPackaged && process.env.DUCK_PI_HOT_UPDATE !== "0";
 }
 
-/** Compare dotted versions; pre-release suffixes sort before the release. */
+/**
+ * Compare dotted versions; pre-release suffixes sort before the release.
+ * Pre-release identifiers compare segment by segment and purely numeric
+ * segments compare by value, so "beta.10" is newer than "beta.9" (plain
+ * string ordering would put "beta.10" before "beta.4" and disable every
+ * double-digit hot update against a beta.4 install).
+ */
 export function compareVersions(a: string, b: string): number {
   const parse = (v: string) => {
     const [core, pre = ""] = v.replace(/^v/, "").split("-", 2);
@@ -65,7 +71,22 @@ export function compareVersions(a: string, b: string): number {
   if (pa.pre === pb.pre) return 0;
   if (pa.pre === "") return 1;
   if (pb.pre === "") return -1;
-  return pa.pre < pb.pre ? -1 : 1;
+  const as = pa.pre.split(".");
+  const bs = pb.pre.split(".");
+  for (let i = 0; i < Math.max(as.length, bs.length); i++) {
+    const x = as[i];
+    const y = bs[i];
+    if (x === undefined) return -1;
+    if (y === undefined) return 1;
+    if (x === y) continue;
+    const xn = /^\d+$/.test(x);
+    const yn = /^\d+$/.test(y);
+    if (xn && yn) return Number(x) < Number(y) ? -1 : 1;
+    // Semver: numeric identifiers always sort lower than alphanumeric ones.
+    if (xn !== yn) return xn ? -1 : 1;
+    return x < y ? -1 : 1;
+  }
+  return 0;
 }
 
 async function readPointer(): Promise<HotUpdatePointer | null> {
